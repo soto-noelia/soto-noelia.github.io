@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing funcional · Noelia Soto</title>
+<meta name="description" content="Proyectos de QA de Noelia Soto: plan de pruebas, casos, matriz de trazabilidad y reporte de defectos sobre SauceDemo y AutomationExercise.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: libro contable. Columna única de lectura, líneas de renglón, cifras en mono. */
+:root{
+  --paper:#F2F5F4; --card:#FFFFFF; --ink:#13212B; --muted:#55656F; --rule:#D3DCDA;
+  --accent:#0B6B73; --accent-ink:#FFFFFF; --mark:#DDEFEC;
+  --f-display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:hover{color:var(--accent)}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-family:var(--f-mono);font-size:.78rem;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:4px}
+.tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-.02em;margin-block:10px 16px}
+.hero h1 .pre{display:block}
+.hero h1 .swap{display:block;color:var(--accent);min-height:1.2em;transition:opacity .35s,transform .35s}
+.hero h1 .swap.out{opacity:0;transform:translateY(8px)}
+.hero .role-old{font-family:var(--f-display);font-size:1.25rem;color:var(--accent);font-weight:500}
+.hero .lead{margin-top:18px;max-width:52ch;color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{color:var(--accent);background:transparent}
+
+.ledger{background:var(--card);border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-size:.82rem}
+.ledger .head{padding:10px 14px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.ledger .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule)}
+.ledger .row:last-child{border-bottom:0}
+.ledger .yr{color:var(--muted)}
+.ledger .row.now{background:var(--mark)}
+
+
+.aside{display:grid;gap:28px;min-width:0;align-content:start}
+.copy{position:relative;z-index:2;padding-block:24px}
+.board{position:relative;height:560px;cursor:pointer;min-width:0}
+.board .bg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--f-display);font-weight:700;font-size:clamp(2.2rem,5.2vw,4.4rem);line-height:.92;text-transform:uppercase;color:var(--mark);letter-spacing:-.03em;user-select:none;overflow:hidden}
+.drop{position:absolute;left:50%;top:0;width:250px;margin-left:-125px;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.swing{transform-origin:50% 0;animation:swing 3.4s ease-out .75s both}
+.strap{width:22px;height:200px;margin:0 auto;background:var(--accent);overflow:hidden;display:flex;justify-content:center}
+.strap span{writing-mode:vertical-rl;font-family:var(--f-mono);font-size:.56rem;letter-spacing:.22em;color:var(--accent-ink);opacity:.85;white-space:nowrap;line-height:22px}
+.clip{width:34px;height:22px;margin:-2px auto 0;border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;position:relative;opacity:.75}
+.clip::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid var(--ink)}
+.badge{position:relative;margin-top:2px;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 16px 32px rgba(10,30,40,.2)}
+.badge .band{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;padding:9px 16px}
+.badge .id{display:flex;gap:12px;align-items:center;padding:18px 16px 8px}
+.badge .mono{flex:none;width:56px;height:56px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.35rem;font-weight:700}
+.badge .nm{font-size:1.2rem}
+.badge .rl{color:var(--accent);font-size:.82rem;font-weight:500;margin-top:2px}
+.badge .tech{padding:0 16px;font-size:.78rem;color:var(--muted)}
+.badge .meta{margin:14px 16px 0;display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--rule)}
+.badge .meta div{display:block}
+.badge dt{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.badge dd{margin:2px 0 0;font-family:var(--f-mono);font-size:.78rem}
+.badge .bars{margin:14px 16px 16px;height:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}
+@keyframes swing{0%{transform:rotate(0)}18%{transform:rotate(9deg)}38%{transform:rotate(-6deg)}58%{transform:rotate(3.5deg)}78%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
+.proj,.idea{position:relative}
+.proj::before,.idea::before{content:"";position:absolute;top:8px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:4px;background:var(--paper);border:1px solid var(--rule)}
+section{padding-block:44px;border-top:1px solid var(--rule)}
+section>.wrap>h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:6px 0 24px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px}
+.about p+p{margin-top:14px}
+.about .col{max-width:62ch}
+dl.facts{margin:0;display:grid;gap:14px}
+dl.facts dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl.facts dd{margin:2px 0 0}
+
+.projects{display:grid;gap:20px}
+.proj{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
+.proj h3{font-size:1.35rem;margin:6px 0 10px}
+.proj p+p{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.tags li{font-family:var(--f-mono);font-size:.75rem;background:var(--mark);padding:2px 8px;border-radius:3px}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:16px;font-weight:500}
+.pend{color:var(--muted);font-size:.85rem}
+.viz{border-left:1px solid var(--rule);padding-left:22px;min-width:0}
+.viz .label{margin-bottom:10px;display:block}
+.bars{display:grid;gap:8px;font-family:var(--f-mono);font-size:.78rem}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.bars .track{height:12px;background:var(--mark)}
+.bars .fill{height:100%;background:var(--accent)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;margin-top:6px}
+.split span:first-child{background:var(--accent)}
+.split span:last-child{background:var(--ink);opacity:.55}
+.splitkey{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.sheets{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sheets li{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--rule);padding:3px 8px;border-bottom:2px solid var(--accent)}
+.note{font-size:.88rem;color:var(--muted);margin-top:12px}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.idea{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.idea h3{font-size:1.05rem;margin:8px 0}
+.idea p{font-size:.92rem;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.jobs{display:grid;gap:26px}
+.job{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px}
+.job .when{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.job h3{font-size:1.1rem}
+.job .org{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+.job ul{margin:0;padding-left:1.1em}
+.job li+li{margin-top:6px}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.skills h3{font-size:.95rem;margin-bottom:8px}
+.skills ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.95rem}
+.skills li{padding-bottom:4px;border-bottom:1px solid var(--rule)}
+
+.contact{display:grid;gap:12px;max-width:520px}
+.contact .line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.contact .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:6.5em}
+.contact button{font:inherit;font-size:.8rem;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:2px 10px;cursor:pointer}
+footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+
+@media (max-width:760px){
+  .hero,.about,.proj{grid-template-columns:minmax(0,1fr)}
+  .viz{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:18px}
+  .job{grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero{padding-block:24px 28px}
+  .board{height:500px}
+  .hero h1 .swap{min-height:1.2em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop,.swing{animation:none}.hero h1 .swap{transition:none}}
+</style>
+<style>
+.pg{padding-block:40px 28px}
+.pg h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.02em;margin:10px 0 14px}
+.pg .lede{max-width:62ch;color:var(--ink)}
+.back{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);text-decoration:none}
+.sec{padding-block:36px;border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(1.4rem,3.4vw,1.9rem);margin:6px 0 16px}
+.sec p+p{margin-top:12px}
+.sec .txt{max-width:64ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.box h3{font-size:1rem;margin-bottom:6px}
+.box p{color:var(--muted);font-size:.95rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{border-top:2px solid var(--ink);padding-top:10px}
+.kpi b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#00101f}
+figcaption{margin-top:10px;font-size:.9rem;color:var(--muted)}
+ol.steps{margin:0;padding-left:1.2em;display:grid;gap:10px;max-width:64ch}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:10px;max-width:64ch}
+.nav2{display:flex;gap:14px;align-items:center;padding-block:12px;flex-wrap:wrap}
+.nav2 .brand{margin-right:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav2">
+    <a class="brand" href="./">Noelia Soto</a>
+    <a class="back" href="./" data-es="← Volver al portfolio" data-en="← Back to portfolio">← Volver al portfolio</a>
+    <div class="tools" role="group" aria-label="Idioma / Language">
+      <button id="b-es" type="button" aria-pressed="true">ES</button>
+      <button id="b-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap pg">
+  <span class="label">QA · Testing</span>
+  <h1 data-es="Testing funcional de dos sitios web" data-en="Functional testing of two websites">Testing funcional de dos sitios web</h1>
+  <p class="lede" data-es="Dos proyectos de testing manual sobre sitios de práctica: SauceDemo (tienda de ejemplo) y AutomationExercise (e-commerce). En cada uno armé plan, escenarios, casos de prueba y trazabilidad, y reporté los defectos encontrados." data-en="Two manual testing projects on practice sites: SauceDemo (sample store) and AutomationExercise (e-commerce). For each I built the plan, scenarios, test cases and traceability, and reported the defects found.">Dos proyectos de testing manual sobre sitios de práctica: SauceDemo (tienda de ejemplo) y AutomationExercise (e-commerce). En cada uno armé plan, escenarios, casos de prueba y trazabilidad, y reporté los defectos encontrados.</p>
+  <ul class="tags"><li>QA</li><li data-es="Testing funcional" data-en="Functional testing">Testing funcional</li><li>Smoke testing</li><li>RTM</li><li>Katalon Studio</li></ul>
+  <div class="links"><a href="https://drive.google.com/drive/folders/1Ycp0-eSN6AlOoPpKpxJ3G5ltyTuq-7gZ?usp=sharing" target="_blank" rel="noopener" data-es="Carpeta SauceDemo ↗" data-en="SauceDemo folder ↗">Carpeta SauceDemo ↗</a><a href="https://drive.google.com/drive/folders/1Ms6RF7W-W80MEBn2wlWIKZlh6PPxAv-M" target="_blank" rel="noopener" data-es="Carpeta AutomationExercise ↗" data-en="AutomationExercise folder ↗">Carpeta AutomationExercise ↗</a></div>
+</div>
+<section class="sec"><div class="wrap"><span class="label" data-es="El reto" data-en="The challenge">El reto</span><h2 data-es="Probar como si el sitio fuera de un cliente" data-en="Testing as if the site belonged to a client">Probar como si el sitio fuera de un cliente</h2><div class="txt"><p data-es="Un sitio puede verse bien y aun así fallar en lo que importa: iniciar sesión, elegir un producto, comprar. El objetivo fue definir qué se prueba, con qué datos y qué se espera, para que cualquier persona pueda repetir las pruebas y llegar al mismo resultado." data-en="A site can look fine and still fail where it matters: logging in, choosing a product, paying. The goal was to define what to test, with what data and what to expect, so anyone can repeat the tests and reach the same result.">Un sitio puede verse bien y aun así fallar en lo que importa: iniciar sesión, elegir un producto, comprar. El objetivo fue definir qué se prueba, con qué datos y qué se espera, para que cualquier persona pueda repetir las pruebas y llegar al mismo resultado.</p></div></div></section>
+<section class="sec"><div class="wrap"><span class="label" data-es="Proceso" data-en="Process">Proceso</span><h2 data-es="De los requerimientos al reporte de defectos" data-en="From requirements to defect report">De los requerimientos al reporte de defectos</h2><ol class="steps"><li data-es="Mapa mental de módulos: Login, Navegación, Productos, Carrito y Checkout." data-en="Mind map of modules: Login, Navigation, Products, Cart and Checkout.">Mapa mental de módulos: Login, Navegación, Productos, Carrito y Checkout.</li><li data-es="Plan de pruebas: alcance, enfoque, entorno y criterios." data-en="Test plan: scope, approach, environment and criteria.">Plan de pruebas: alcance, enfoque, entorno y criterios.</li><li data-es="Escenarios y casos de prueba, con pasos, datos de prueba y resultado esperado." data-en="Scenarios and test cases, with steps, test data and expected result.">Escenarios y casos de prueba, con pasos, datos de prueba y resultado esperado.</li><li data-es="Matriz de trazabilidad (RTM) para conectar cada requerimiento con sus casos." data-en="Requirements traceability matrix (RTM) linking each requirement to its cases.">Matriz de trazabilidad (RTM) para conectar cada requerimiento con sus casos.</li><li data-es="Ejecución manual, registro del estado de cada caso y smoke testing." data-en="Manual execution, status log for every case and smoke testing.">Ejecución manual, registro del estado de cada caso y smoke testing.</li><li data-es="Reporte de defectos con pasos para reproducir, severidad y captura de pantalla." data-en="Defect report with reproduction steps, severity and screenshot.">Reporte de defectos con pasos para reproducir, severidad y captura de pantalla.</li></ol></div></section>
+<section class="sec"><div class="wrap"><span class="label" data-es="Proyecto 1 · SauceDemo" data-en="Project 1 · SauceDemo">Proyecto 1 · SauceDemo</span><h2 data-es="20 casos ejecutados, 4 defectos reportados" data-en="20 cases executed, 4 defects reported">20 casos ejecutados, 4 defectos reportados</h2><div class="kpis"><div class="kpi"><b>20</b><span data-es="casos de prueba" data-en="test cases">casos de prueba</span></div><div class="kpi"><b>16</b><span data-es="aprobados" data-en="passed">aprobados</span></div><div class="kpi"><b>4</b><span data-es="fallidos" data-en="failed">fallidos</span></div><div class="kpi"><b>80%</b><span data-es="de éxito" data-en="pass rate">de éxito</span></div></div><div class="txt"><p data-es="Cubrí 13 escenarios en cinco módulos. Además del usuario estándar, probé con problem_user, performance_glitch_user y un usuario bloqueado. Los 4 casos fallidos derivaron en 4 reportes de defecto, todos abiertos al cierre del proyecto." data-en="I covered 13 scenarios across five modules. Besides the standard user, I tested with problem_user, performance_glitch_user and a locked-out user. The 4 failed cases led to 4 defect reports, all still open at the end of the project.">Cubrí 13 escenarios en cinco módulos. Además del usuario estándar, probé con problem_user, performance_glitch_user y un usuario bloqueado. Los 4 casos fallidos derivaron en 4 reportes de defecto, todos abiertos al cierre del proyecto.</p></div><div class="figs" style="margin-top:24px"><figure><img src="img/qa-mindmap.jpg" alt="Mapa mental de SauceDemo con los módulos Login, Navegación, Checkout, Productos y Carrito" loading="lazy"><figcaption data-es="Mapa mental de los módulos probados en SauceDemo." data-en="Mind map of the modules tested on SauceDemo.">Mapa mental de los módulos probados en SauceDemo.</figcaption></figure></div></div></section>
+<section class="sec"><div class="wrap"><span class="label" data-es="Defectos" data-en="Defects">Defectos</span><h2 data-es="Lo que encontré" data-en="What I found">Lo que encontré</h2><div class="two"><div class="box"><h3 data-es="BR-001 y BR-004 · Reset App State" data-en="BR-001 and BR-004 · Reset App State">BR-001 y BR-004 · Reset App State</h3><p data-es="Reset App State vacía el carrito pero no reinicia por completo el estado de la aplicación. Severidad media. Detectado en dos casos distintos (TC-011 y TC-019)." data-en="Reset App State empties the cart but does not fully reset the application state. Medium severity. Found by two different cases (TC-011 and TC-019).">Reset App State vacía el carrito pero no reinicia por completo el estado de la aplicación. Severidad media. Detectado en dos casos distintos (TC-011 y TC-019).</p></div><div class="box"><h3 data-es="BR-002 · Productos con problem_user" data-en="BR-002 · Products with problem_user">BR-002 · Productos con problem_user</h3><p data-es="Con problem_user todos los productos muestran la misma imagen, que no corresponde al producto, y al abrir uno se redirige a otro. Severidad alta." data-en="With problem_user every product shows the same image, which does not match the product, and opening one redirects to a different one. High severity.">Con problem_user todos los productos muestran la misma imagen, que no corresponde al producto, y al abrir uno se redirige a otro. Severidad alta.</p></div><div class="box"><h3 data-es="BR-003 · Imágenes de productos" data-en="BR-003 · Product images">BR-003 · Imágenes de productos</h3><p data-es="Las imágenes del inventario no se visualizan correctamente con ese usuario. Severidad alta. Comparte la evidencia con BR-002." data-en="Inventory images do not display correctly for that user. High severity. Shares its evidence with BR-002.">Las imágenes del inventario no se visualizan correctamente con ese usuario. Severidad alta. Comparte la evidencia con BR-002.</p></div></div><div class="figs" style="margin-top:24px"><figure><img src="img/qa-bug-1.jpg" alt="Captura del inventario con el menú abierto y botones Remove" loading="lazy"><figcaption data-es="Reset App State: tras usarlo, el producto sigue marcado como agregado (botón “Remove”)." data-en="Reset App State: after using it, the product still shows as added (“Remove” button).">Reset App State: tras usarlo, el producto sigue marcado como agregado (botón “Remove”).</figcaption></figure><figure><img src="img/qa-bug-2.jpg" alt="Captura del inventario con la misma imagen de perro en todos los productos" loading="lazy"><figcaption data-es="problem_user: todos los productos muestran la misma imagen." data-en="problem_user: every product shows the same image.">problem_user: todos los productos muestran la misma imagen.</figcaption></figure><figure><img src="img/qa-bug-3.jpg" alt="Captura del carrito con dos productos" loading="lazy"><figcaption data-es="Carrito del escenario de reinicio, usado como evidencia de BR-004." data-en="Cart from the reset scenario, used as evidence for BR-004.">Carrito del escenario de reinicio, usado como evidencia de BR-004.</figcaption></figure></div></div></section>
+<section class="sec"><div class="wrap"><span class="label" data-es="Proyecto 2 · AutomationExercise" data-en="Project 2 · AutomationExercise">Proyecto 2 · AutomationExercise</span><h2 data-es="Plan, casos y trazabilidad" data-en="Plan, cases and traceability">Plan, casos y trazabilidad</h2><div class="kpis"><div class="kpi"><b>14</b><span data-es="requerimientos" data-en="requirements">requerimientos</span></div><div class="kpi"><b>15</b><span data-es="escenarios" data-en="scenarios">escenarios</span></div><div class="kpi"><b>20</b><span data-es="casos de prueba" data-en="test cases">casos de prueba</span></div><div class="kpi"><b>5</b><span data-es="casos de smoke" data-en="smoke cases">casos de smoke</span></div></div><div class="txt"><p data-es="Diseñé el plan de pruebas y la matriz de trazabilidad completa: cada uno de los 14 requerimientos queda cubierto por al menos un caso. Los módulos son registro, login, productos, carrito, checkout y suscripción, con 11 casos de prioridad alta, 7 media y 2 baja." data-en="I designed the test plan and the full traceability matrix: each of the 14 requirements is covered by at least one case. The modules are register, login, products, cart, checkout and subscription, with 11 high-, 7 medium- and 2 low-priority cases.">Diseñé el plan de pruebas y la matriz de trazabilidad completa: cada uno de los 14 requerimientos queda cubierto por al menos un caso. Los módulos son registro, login, productos, carrito, checkout y suscripción, con 11 casos de prioridad alta, 7 media y 2 baja.</p></div><p class="note" data-es="La ejecución de los casos y el reporte de defectos de este proyecto están en curso." data-en="Execution of the cases and the defect report for this project are in progress.">La ejecución de los casos y el reporte de defectos de este proyecto están en curso.</p></div></section>
+<section class="sec"><div class="wrap"><span class="label" data-es="Qué me llevo" data-en="Takeaways">Qué me llevo</span><h2 data-es="Lo que aprendí" data-en="What I learned">Lo que aprendí</h2><ul class="plain"><li data-es="Un caso bien escrito se puede repetir: pasos, datos y resultado esperado evitan dudas." data-en="A well-written case is repeatable: steps, data and expected result remove doubt.">Un caso bien escrito se puede repetir: pasos, datos y resultado esperado evitan dudas.</li><li data-es="La trazabilidad muestra qué requerimiento queda sin cubrir antes de empezar a probar." data-en="Traceability shows which requirement is uncovered before testing starts.">La trazabilidad muestra qué requerimiento queda sin cubrir antes de empezar a probar.</li><li data-es="Probar con distintos usuarios revela fallas que el usuario estándar no muestra." data-en="Testing with different users reveals failures the standard user never shows.">Probar con distintos usuarios revela fallas que el usuario estándar no muestra.</li><li data-es="Un buen reporte de defecto incluye pasos, resultado esperado, resultado real y evidencia." data-en="A good defect report includes steps, expected result, actual result and evidence.">Un buen reporte de defecto incluye pasos, resultado esperado, resultado real y evidencia.</li></ul></div></section>
+</main>
+</main>
+<footer><div class="wrap">Noelia Soto · Córdoba, Argentina · 2026</div></footer>
+<script>
+(function(){
+  var els=document.querySelectorAll('[data-es]');
+  function setLang(l){
+    els.forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
+    document.documentElement.lang=l;
+    document.getElementById('b-es').setAttribute('aria-pressed',l==='es');
+    document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+    try{localStorage.setItem('lang',l)}catch(e){}
+  }
+  document.getElementById('b-es').onclick=function(){setLang('es')};
+  document.getElementById('b-en').onclick=function(){setLang('en')};
+  var saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+  if(!saved){var nl=(navigator.languages&&navigator.languages[0])||navigator.language||'es';saved=String(nl).toLowerCase().indexOf('es')===0?'es':'en'}
+  if(saved==='en')setLang('en');
+})();
+</script>
+</body>
+</html>

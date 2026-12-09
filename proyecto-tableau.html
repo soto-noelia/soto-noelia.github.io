@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaico Humano · Noelia Soto</title>
+<meta name="description" content="Proyecto de Tableau de Noelia Soto: narrativa visual sobre la fuerza laboral de una empresa, con distribución por género, etnia, edad, unidad de negocio y salarios.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: libro contable. Columna única de lectura, líneas de renglón, cifras en mono. */
+:root{
+  --paper:#F2F5F4; --card:#FFFFFF; --ink:#13212B; --muted:#55656F; --rule:#D3DCDA;
+  --accent:#0B6B73; --accent-ink:#FFFFFF; --mark:#DDEFEC;
+  --f-display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:hover{color:var(--accent)}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-family:var(--f-mono);font-size:.78rem;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:4px}
+.tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-.02em;margin-block:10px 16px}
+.hero h1 .pre{display:block}
+.hero h1 .swap{display:block;color:var(--accent);min-height:1.2em;transition:opacity .35s,transform .35s}
+.hero h1 .swap.out{opacity:0;transform:translateY(8px)}
+.hero .role-old{font-family:var(--f-display);font-size:1.25rem;color:var(--accent);font-weight:500}
+.hero .lead{margin-top:18px;max-width:52ch;color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{color:var(--accent);background:transparent}
+
+.ledger{background:var(--card);border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-size:.82rem}
+.ledger .head{padding:10px 14px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.ledger .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule)}
+.ledger .row:last-child{border-bottom:0}
+.ledger .yr{color:var(--muted)}
+.ledger .row.now{background:var(--mark)}
+
+
+.aside{display:grid;gap:28px;min-width:0;align-content:start}
+.copy{position:relative;z-index:2;padding-block:24px}
+.board{position:relative;height:560px;cursor:pointer;min-width:0}
+.board .bg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--f-display);font-weight:700;font-size:clamp(2.2rem,5.2vw,4.4rem);line-height:.92;text-transform:uppercase;color:var(--mark);letter-spacing:-.03em;user-select:none;overflow:hidden}
+.drop{position:absolute;left:50%;top:0;width:250px;margin-left:-125px;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.swing{transform-origin:50% 0;animation:swing 3.4s ease-out .75s both}
+.strap{width:22px;height:200px;margin:0 auto;background:var(--accent);overflow:hidden;display:flex;justify-content:center}
+.strap span{writing-mode:vertical-rl;font-family:var(--f-mono);font-size:.56rem;letter-spacing:.22em;color:var(--accent-ink);opacity:.85;white-space:nowrap;line-height:22px}
+.clip{width:34px;height:22px;margin:-2px auto 0;border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;position:relative;opacity:.75}
+.clip::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid var(--ink)}
+.badge{position:relative;margin-top:2px;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 16px 32px rgba(10,30,40,.2)}
+.badge .band{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;padding:9px 16px}
+.badge .id{display:flex;gap:12px;align-items:center;padding:18px 16px 8px}
+.badge .mono{flex:none;width:56px;height:56px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.35rem;font-weight:700}
+.badge .nm{font-size:1.2rem}
+.badge .rl{color:var(--accent);font-size:.82rem;font-weight:500;margin-top:2px}
+.badge .tech{padding:0 16px;font-size:.78rem;color:var(--muted)}
+.badge .meta{margin:14px 16px 0;display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--rule)}
+.badge .meta div{display:block}
+.badge dt{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.badge dd{margin:2px 0 0;font-family:var(--f-mono);font-size:.78rem}
+.badge .bars{margin:14px 16px 16px;height:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}
+@keyframes swing{0%{transform:rotate(0)}18%{transform:rotate(9deg)}38%{transform:rotate(-6deg)}58%{transform:rotate(3.5deg)}78%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
+.proj,.idea{position:relative}
+.proj::before,.idea::before{content:"";position:absolute;top:8px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:4px;background:var(--paper);border:1px solid var(--rule)}
+section{padding-block:44px;border-top:1px solid var(--rule)}
+section>.wrap>h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:6px 0 24px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px}
+.about p+p{margin-top:14px}
+.about .col{max-width:62ch}
+dl.facts{margin:0;display:grid;gap:14px}
+dl.facts dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl.facts dd{margin:2px 0 0}
+
+.projects{display:grid;gap:20px}
+.proj{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
+.proj h3{font-size:1.35rem;margin:6px 0 10px}
+.proj p+p{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.tags li{font-family:var(--f-mono);font-size:.75rem;background:var(--mark);padding:2px 8px;border-radius:3px}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:16px;font-weight:500}
+.pend{color:var(--muted);font-size:.85rem}
+.viz{border-left:1px solid var(--rule);padding-left:22px;min-width:0}
+.viz .label{margin-bottom:10px;display:block}
+.bars{display:grid;gap:8px;font-family:var(--f-mono);font-size:.78rem}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.bars .track{height:12px;background:var(--mark)}
+.bars .fill{height:100%;background:var(--accent)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;margin-top:6px}
+.split span:first-child{background:var(--accent)}
+.split span:last-child{background:var(--ink);opacity:.55}
+.splitkey{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.sheets{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sheets li{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--rule);padding:3px 8px;border-bottom:2px solid var(--accent)}
+.note{font-size:.88rem;color:var(--muted);margin-top:12px}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.idea{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.idea h3{font-size:1.05rem;margin:8px 0}
+.idea p{font-size:.92rem;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.jobs{display:grid;gap:26px}
+.job{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px}
+.job .when{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.job h3{font-size:1.1rem}
+.job .org{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+.job ul{margin:0;padding-left:1.1em}
+.job li+li{margin-top:6px}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.skills h3{font-size:.95rem;margin-bottom:8px}
+.skills ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.95rem}
+.skills li{padding-bottom:4px;border-bottom:1px solid var(--rule)}
+
+.contact{display:grid;gap:12px;max-width:520px}
+.contact .line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.contact .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:6.5em}
+.contact button{font:inherit;font-size:.8rem;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:2px 10px;cursor:pointer}
+footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+
+@media (max-width:760px){
+  .hero,.about,.proj{grid-template-columns:minmax(0,1fr)}
+  .viz{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:18px}
+  .job{grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero{padding-block:24px 28px}
+  .board{height:500px}
+  .hero h1 .swap{min-height:1.2em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop,.swing{animation:none}.hero h1 .swap{transition:none}}
+</style>
+<style>
+.pg{padding-block:40px 28px}
+.pg h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.02em;margin:10px 0 14px}
+.pg .lede{max-width:62ch;color:var(--ink)}
+.back{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);text-decoration:none}
+.sec{padding-block:36px;border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(1.4rem,3.4vw,1.9rem);margin:6px 0 16px}
+.sec p+p{margin-top:12px}
+.sec .txt{max-width:64ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.box h3{font-size:1rem;margin-bottom:6px}
+.box p{color:var(--muted);font-size:.95rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{border-top:2px solid var(--ink);padding-top:10px}
+.kpi b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#00101f}
+figcaption{margin-top:10px;font-size:.9rem;color:var(--muted)}
+ol.steps{margin:0;padding-left:1.2em;display:grid;gap:10px;max-width:64ch}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:10px;max-width:64ch}
+.nav2{display:flex;gap:14px;align-items:center;padding-block:12px;flex-wrap:wrap}
+.nav2 .brand{margin-right:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav2">
+    <a class="brand" href="./">Noelia Soto</a>
+    <a class="back" href="./" data-es="← Volver al portfolio" data-en="← Back to portfolio">← Volver al portfolio</a>
+    <div class="tools" role="group" aria-label="Idioma / Language">
+      <button id="b-es" type="button" aria-pressed="true">ES</button>
+      <button id="b-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap pg">
+  <span class="label">Tableau · <span data-es="Recursos Humanos" data-en="Human Resources">Recursos Humanos</span></span>
+  <h1>Mosaico Humano de la Empresa</h1>
+  <p class="lede" data-es="Narrativa visual en Tableau Story sobre la fuerza laboral de una empresa: cuántas personas hay, cómo se distribuyen por género, etnia, edad y unidad de negocio, y cómo varía el salario anual." data-en="A Tableau Story about a company workforce: how many people there are, how they are distributed by gender, ethnicity, age and business unit, and how annual salary varies.">Narrativa visual en Tableau Story sobre la fuerza laboral de una empresa: cuántas personas hay, cómo se distribuyen por género, etnia, edad y unidad de negocio, y cómo varía el salario anual.</p>
+  <ul class="tags"><li>Tableau</li><li>Storytelling</li><li>Dashboard</li><li>RR. HH.</li></ul>
+</div>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="El reto" data-en="The challenge">El reto</span>
+  <h2 data-es="Entender cómo está compuesta la empresa" data-en="Understanding how the company is made up">Entender cómo está compuesta la empresa</h2>
+  <div class="two">
+    <div class="box"><h3 data-es="Para quién" data-en="Who it is for">Para quién</h3><p data-es="Líderes y gerentes de Recursos Humanos, ejecutivos y analistas interesados en la diversidad y la distribución geográfica de la fuerza laboral." data-en="HR leaders and managers, executives and analysts interested in diversity and the geographic distribution of the workforce.">Líderes y gerentes de Recursos Humanos, ejecutivos y analistas interesados en la diversidad y la distribución geográfica de la fuerza laboral.</p></div>
+    <div class="box"><h3 data-es="Objetivo" data-en="Goal">Objetivo</h3><p data-es="Examinar cómo se distribuyen los empleados por país y ciudad, cómo varía el salario anual promedio y qué diversidad étnica y cultural hay en la empresa." data-en="To examine how employees are distributed by country and city, how average annual salary varies and how much ethnic and cultural diversity the company has.">Examinar cómo se distribuyen los empleados por país y ciudad, cómo varía el salario anual promedio y qué diversidad étnica y cultural hay en la empresa.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Los datos" data-en="The data">Los datos</span>
+  <h2 data-es="Una base de Recursos Humanos" data-en="A Human Resources dataset">Una base de Recursos Humanos</h2>
+  <div class="txt"><p data-es="Usé una base de datos de The Spreadsheet Guru con información que los equipos de Recursos Humanos manejan todos los días: 1.000 empleados entre 2000 y 2021, con país, unidad de negocio, departamento, género, etnia, edad y salario anual." data-en="I used a dataset from The Spreadsheet Guru with information HR teams handle every day: 1,000 employees between 2000 and 2021, with country, business unit, department, gender, ethnicity, age and annual salary.">Usé una base de datos de The Spreadsheet Guru con información que los equipos de Recursos Humanos manejan todos los días: 1.000 empleados entre 2000 y 2021, con país, unidad de negocio, departamento, género, etnia, edad y salario anual.</p></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Cómo lo armé" data-en="How I built it">Cómo lo armé</span>
+  <h2 data-es="Una historia en Tableau" data-en="A story in Tableau">Una historia en Tableau</h2>
+  <ol class="steps">
+    <li data-es="Armé una historia con portada, dos tableros y una lámina final con datos, usuarios, objetivo y conclusiones." data-en="I built a story with a cover, two dashboards and a final slide with data, users, goal and conclusions.">Armé una historia con portada, dos tableros y una lámina final con datos, usuarios, objetivo y conclusiones.</li>
+    <li data-es="Creé parámetros propios: Dimensiones, Top 5 ciudades con más empleados y Porcentaje de incremento." data-en="I created my own parameters: Dimensions, Top 5 cities with the most employees and Percentage of increase.">Creé parámetros propios: Dimensiones, Top 5 ciudades con más empleados y Porcentaje de incremento.</li>
+    <li data-es="Agregué filtros por país, género y etnia para recorrer cada vista." data-en="I added filters by country, gender and ethnicity to explore each view.">Agregué filtros por país, género y etnia para recorrer cada vista.</li>
+  </ol>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Qué muestra" data-en="What it shows">Qué muestra</span>
+  <h2 data-es="Los tableros" data-en="The dashboards">Los tableros</h2>
+  <div class="kpis">
+    <div class="kpi"><b>1.000</b><span data-es="empleados en total" data-en="employees in total">empleados en total</span></div>
+    <div class="kpi"><b>518 / 482</b><span data-es="mujeres / hombres" data-en="female / male">mujeres / hombres</span></div>
+    <div class="kpi"><b>269 · 265 · 237 · 229</b><span data-es="por unidad de negocio" data-en="by business unit">por unidad de negocio</span></div>
+  </div>
+  <div class="figs">
+    <figure><img src="img/tableau-1.jpg" alt="Tablero 1: total de empleados, distribución etaria, etnia, género y unidad de negocio" width="904" height="1193"><figcaption data-es="Tablero 1: composición de la plantilla. Total de empleados, distribución por edad, etnia, género y unidad de negocio." data-en="Dashboard 1: workforce makeup. Total employees, distribution by age, ethnicity, gender and business unit.">Tablero 1: composición de la plantilla. Total de empleados, distribución por edad, etnia, género y unidad de negocio.</figcaption></figure>
+    <figure><img src="img/tableau-2.jpg" alt="Tablero 2: remuneración por departamento, salarios por género y promedio anual por país" width="904" height="1193"><figcaption data-es="Tablero 2: salarios. Remuneración por departamento (IT tiene el valor más alto), comparación por género y promedio anual por país entre 2000 y 2021." data-en="Dashboard 2: salaries. Pay by department (IT has the highest value), comparison by gender and annual average by country between 2000 and 2021.">Tablero 2: salarios. Remuneración por departamento (IT tiene el valor más alto), comparación por género y promedio anual por país entre 2000 y 2021.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Conclusiones" data-en="Conclusions">Conclusiones</span>
+  <h2 data-es="Qué permite concluir este análisis" data-en="What this analysis helps conclude">Qué permite concluir este análisis</h2>
+  <ul class="plain">
+    <li data-es="Detectar disparidades salariales entre países y considerar acciones para garantizar la equidad salarial." data-en="Detect salary gaps between countries and consider actions to ensure pay equity.">Detectar disparidades salariales entre países y considerar acciones para garantizar la equidad salarial.</li>
+    <li data-es="Identificar zonas con alta concentración de empleados y posibles oportunidades de expansión." data-en="Identify areas with a high concentration of employees and possible opportunities for expansion.">Identificar zonas con alta concentración de empleados y posibles oportunidades de expansión.</li>
+    <li data-es="Reconocer la diversidad étnica y cultural de cada ubicación y cómo puede influir en la cultura y los equipos." data-en="Recognize the ethnic and cultural diversity of each location and how it can influence culture and teams.">Reconocer la diversidad étnica y cultural de cada ubicación y cómo puede influir en la cultura y los equipos.</li>
+  </ul>
+  <div class="cta"><a class="btn main" href="./" data-es="Volver al portfolio" data-en="Back to portfolio">Volver al portfolio</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">Noelia Soto · Córdoba, Argentina · 2026</div></footer>
+<script>
+(function(){
+  var els=document.querySelectorAll('[data-es]');
+  function setLang(l){
+    els.forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
+    document.documentElement.lang=l;
+    document.getElementById('b-es').setAttribute('aria-pressed',l==='es');
+    document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+    try{localStorage.setItem('lang',l)}catch(e){}
+  }
+  document.getElementById('b-es').onclick=function(){setLang('es')};
+  document.getElementById('b-en').onclick=function(){setLang('en')};
+  var saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+  if(!saved){var nl=(navigator.languages&&navigator.languages[0])||navigator.language||'es';saved=String(nl).toLowerCase().indexOf('es')===0?'es':'en'}
+  if(saved==='en')setLang('en');
+})();
+</script>
+</body>
+</html>

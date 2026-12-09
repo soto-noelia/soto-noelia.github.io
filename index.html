@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noelia Soto · Data &amp; Automation</title>
+<meta name="description" content="Portfolio de Noelia Soto: análisis de datos, automatización y QA. Córdoba, Argentina.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: libro contable. Columna única de lectura, líneas de renglón, cifras en mono. */
+:root{
+  --paper:#F2F5F4; --card:#FFFFFF; --ink:#13212B; --muted:#55656F; --rule:#D3DCDA;
+  --accent:#0B6B73; --accent-ink:#FFFFFF; --mark:#DDEFEC;
+  --f-display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:hover{color:var(--accent)}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-family:var(--f-mono);font-size:.78rem;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:4px}
+.tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-.02em;margin-block:10px 16px}
+.hero h1 .pre{display:block}
+.hero h1 .swap{display:block;color:var(--accent);min-height:1.2em;transition:opacity .35s,transform .35s}
+.hero h1 .swap.out{opacity:0;transform:translateY(8px)}
+.hero .role-old{font-family:var(--f-display);font-size:1.25rem;color:var(--accent);font-weight:500}
+.hero .lead{margin-top:18px;max-width:52ch;color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{color:var(--accent);background:transparent}
+
+.ledger{background:var(--card);border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-size:.82rem}
+.ledger .head{padding:10px 14px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.ledger .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule)}
+.ledger .row:last-child{border-bottom:0}
+.ledger .yr{color:var(--muted)}
+.ledger .row.now{background:var(--mark)}
+
+
+.aside{display:grid;gap:28px;min-width:0;align-content:start}
+.copy{position:relative;z-index:2;padding-block:24px}
+.board{position:relative;height:560px;cursor:pointer;min-width:0}
+.board .bg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--f-display);font-weight:700;font-size:clamp(2.2rem,5.2vw,4.4rem);line-height:.92;text-transform:uppercase;color:var(--mark);letter-spacing:-.03em;user-select:none;overflow:hidden}
+.drop{position:absolute;left:50%;top:0;width:250px;margin-left:-125px;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.swing{transform-origin:50% 0;animation:swing 3.4s ease-out .75s both}
+.strap{width:22px;height:200px;margin:0 auto;background:var(--accent);overflow:hidden;display:flex;justify-content:center}
+.strap span{writing-mode:vertical-rl;font-family:var(--f-mono);font-size:.56rem;letter-spacing:.22em;color:var(--accent-ink);opacity:.85;white-space:nowrap;line-height:22px}
+.clip{width:34px;height:22px;margin:-2px auto 0;border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;position:relative;opacity:.75}
+.clip::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid var(--ink)}
+.badge{position:relative;margin-top:2px;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 16px 32px rgba(10,30,40,.2)}
+.badge .band{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;padding:9px 16px}
+.badge .id{display:flex;gap:12px;align-items:center;padding:18px 16px 8px}
+.badge .mono{flex:none;width:56px;height:56px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.35rem;font-weight:700}
+.badge .nm{font-size:1.2rem}
+.badge .rl{color:var(--accent);font-size:.82rem;font-weight:500;margin-top:2px}
+.badge .tech{padding:0 16px;font-size:.78rem;color:var(--muted)}
+.badge .meta{margin:14px 16px 0;display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--rule)}
+.badge .meta div{display:block}
+.badge dt{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.badge dd{margin:2px 0 0;font-family:var(--f-mono);font-size:.78rem}
+.badge .bars{margin:14px 16px 16px;height:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}
+@keyframes swing{0%{transform:rotate(0)}18%{transform:rotate(9deg)}38%{transform:rotate(-6deg)}58%{transform:rotate(3.5deg)}78%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
+.proj,.idea{position:relative}
+.proj::before,.idea::before{content:"";position:absolute;top:8px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:4px;background:var(--paper);border:1px solid var(--rule)}
+section{padding-block:44px;border-top:1px solid var(--rule)}
+section>.wrap>h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:6px 0 24px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px}
+.about p+p{margin-top:14px}
+.about .col{max-width:62ch}
+dl.facts{margin:0;display:grid;gap:14px}
+dl.facts dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl.facts dd{margin:2px 0 0}
+
+.projects{display:grid;gap:20px}
+.proj{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
+.proj h3{font-size:1.35rem;margin:6px 0 10px}
+.proj p+p{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.tags li{font-family:var(--f-mono);font-size:.75rem;background:var(--mark);padding:2px 8px;border-radius:3px}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:16px;font-weight:500}
+.pend{color:var(--muted);font-size:.85rem}
+.viz{border-left:1px solid var(--rule);padding-left:22px;min-width:0}
+.viz .label{margin-bottom:10px;display:block}
+.bars{display:grid;gap:8px;font-family:var(--f-mono);font-size:.78rem}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.bars .track{height:12px;background:var(--mark)}
+.bars .fill{height:100%;background:var(--accent)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;margin-top:6px}
+.split span:first-child{background:var(--accent)}
+.split span:last-child{background:var(--ink);opacity:.55}
+.splitkey{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.sheets{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sheets li{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--rule);padding:3px 8px;border-bottom:2px solid var(--accent)}
+.note{font-size:.88rem;color:var(--muted);margin-top:12px}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.idea{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.idea h3{font-size:1.05rem;margin:8px 0}
+.idea p{font-size:.92rem;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.jobs{display:grid;gap:26px}
+.job{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px}
+.job .when{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.job h3{font-size:1.1rem}
+.job .org{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+.job ul{margin:0;padding-left:1.1em}
+.job li+li{margin-top:6px}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.skills h3{font-size:.95rem;margin-bottom:8px}
+.skills ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.95rem}
+.skills li{padding-bottom:4px;border-bottom:1px solid var(--rule)}
+
+.contact{display:grid;gap:12px;max-width:520px}
+.contact .line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.contact .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:6.5em}
+.contact button{font:inherit;font-size:.8rem;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:2px 10px;cursor:pointer}
+footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+
+@media (max-width:760px){
+  .hero,.about,.proj{grid-template-columns:minmax(0,1fr)}
+  .viz{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:18px}
+  .job{grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero{padding-block:24px 28px}
+  .board{height:500px}
+  .hero h1 .swap{min-height:1.2em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop,.swing{animation:none}.hero h1 .swap{transition:none}}
+</style>
+
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#inicio">Noelia Soto</a>
+    <nav aria-label="Principal">
+      <a href="#sobre-mi" data-es="Sobre mí" data-en="About">Sobre mí</a>
+      <a href="#proyectos" data-es="Proyectos" data-en="Projects">Proyectos</a>
+      <a href="#desarrollo" data-es="En desarrollo" data-en="In progress">En desarrollo</a>
+      <a href="#experiencia" data-es="Experiencia" data-en="Experience">Experiencia</a>
+      <a href="#contacto" data-es="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+    <div class="tools" role="group" aria-label="Idioma / Language">
+      <button id="b-es" type="button" aria-pressed="true">ES</button>
+      <button id="b-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero" id="inicio">
+  <div class="copy">
+    <span class="label" data-es="Córdoba, Argentina" data-en="Córdoba, Argentina">Córdoba, Argentina</span>
+    <h1><span class="pre" data-es="Convierto datos en" data-en="I turn data into">Convierto datos en</span><span class="swap" id="swap">decisiones claras</span></h1>
+    <p class="lead" data-es="Analista de datos y automatización. Trabajo con Python, SQL y Tableau para ordenar información, automatizar tareas repetitivas y ayudar a decidir con datos confiables."
+       data-en="Data and automation analyst. I use Python, SQL and Tableau to organize information, automate repetitive tasks and support decisions with reliable data.">Analista de datos y automatización. Trabajo con Python, SQL y Tableau para ordenar información, automatizar tareas repetitivas y ayudar a decidir con datos confiables.</p>
+    <div class="cta">
+      <a class="btn main" href="#proyectos" data-es="Ver proyectos" data-en="See projects">Ver proyectos</a>
+      <a class="btn alt" href="#contacto" data-es="Contacto" data-en="Contact">Contacto</a>
+    </div>
+  </div>
+  <div class="board" id="board" title="Tocá la credencial">
+    <div class="bg" aria-hidden="true"><span>Data &amp;</span><span>Automation</span><span>Analyst</span></div>
+    <div class="drop"><div class="swing">
+      <div class="strap" aria-hidden="true"><span>NOELIA SOTO · DATA · AUTOMATION · QA · NOELIA SOTO · DATA · AUTOMATION · QA ·</span></div>
+      <div class="clip" aria-hidden="true"></div>
+      <div class="badge">
+        <div class="band"><span data-es="PERFIL PROFESIONAL" data-en="PROFESSIONAL PROFILE">PERFIL PROFESIONAL</span></div>
+        <div class="id">
+          <div class="mono" aria-hidden="true">NS</div>
+          <div>
+            <h2 class="nm">Noelia Soto</h2>
+            <p class="rl">Data &amp; Automation Analyst</p>
+          </div>
+        </div>
+        <p class="tech" data-es="Técnica en Ciencia de Datos e IA · QA funcional" data-en="Data Science and AI Technician · Functional QA">Técnica en Ciencia de Datos e IA · QA funcional</p>
+        <dl class="meta">
+          <div><dt data-es="Herramientas" data-en="Tools">Herramientas</dt><dd>Python · SQL · Tableau</dd></div>
+          <div><dt data-es="Base" data-en="Based in">Base</dt><dd>Córdoba, AR</dd></div>
+        </dl>
+        <div class="bars" aria-hidden="true"></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<section id="sobre-mi">
+  <div class="wrap about">
+    <div class="col">
+      <span class="label" data-es="Sobre mí" data-en="About me">Sobre mí</span>
+      <h2 data-es="De la contabilidad a los datos" data-en="From accounting to data">De la contabilidad a los datos</h2>
+      <p data-es="Estudié Contador Público en la UNC y trabajé en un estudio contable, donde aprendí a conciliar cuentas y a detectar inconsistencias. Ahí desarrollé la atención al detalle que hoy aplico a los datos. Después me formé como Técnica en Ciencia de Datos e IA."
+         data-en="I studied Public Accounting at UNC and worked at an accounting firm, where I learned to reconcile accounts and spot inconsistencies. That is where I built the attention to detail I now apply to data. Then I trained as a Data Science and AI technician.">Estudié Contador Público en la UNC y trabajé en un estudio contable, donde aprendí a conciliar cuentas y a detectar inconsistencias. Ahí desarrollé la atención al detalle que hoy aplico a los datos. Después me formé como Técnica en Ciencia de Datos e IA.</p>
+      <p data-es="Tengo experiencia diseñando pipelines ETL, automatizando procesos con web scraping y migrando bases MySQL. Sigo aprendiendo con proyectos propios y profundizando en IA generativa."
+         data-en="I have experience designing ETL pipelines, automating processes with web scraping and migrating MySQL databases. I keep learning through my own projects and going deeper into generative AI.">Tengo experiencia diseñando pipelines ETL, automatizando procesos con web scraping y migrando bases MySQL. Sigo aprendiendo con proyectos propios y profundizando en IA generativa.</p>
+    </div>
+    <div class="aside"><dl class="facts">
+      <div><dt data-es="Idiomas" data-en="Languages">Idiomas</dt><dd data-es="Español nativo · Inglés intermedio (en curso) · Portugués básico" data-en="Spanish native · English intermediate (in progress) · Portuguese basic">Español nativo · Inglés intermedio (en curso) · Portugués básico</dd></div>
+      <div><dt data-es="Formación" data-en="Education">Formación</dt><dd data-es="Técnica en Ciencia de Datos e IA, Instituto Politécnico de Córdoba · Estudios de Contador Público, UNC" data-en="Data Science and AI technician, Instituto Politécnico de Córdoba · Public Accounting studies, UNC">Técnica en Ciencia de Datos e IA, Instituto Politécnico de Córdoba · Estudios de Contador Público, UNC</dd></div>
+      <div><dt data-es="Metodologías" data-en="Methods">Metodologías</dt><dd>Agile / Scrum</dd></div>
+    </dl>
+      <div class="ledger" aria-label="Trayectoria">
+    <div class="head"><span data-es="Trayectoria" data-en="Path">Trayectoria</span><span>2017 → hoy</span></div>
+    <div class="row"><span class="yr">2017–23</span><span data-es="Estudios de Contador Público, UNC" data-en="Public Accounting studies, UNC">Estudios de Contador Público, UNC</span></div>
+    <div class="row"><span class="yr">2022–24</span><span data-es="Auxiliar contable en estudio contable" data-en="Accounting assistant at an accounting firm">Auxiliar contable en estudio contable</span></div>
+    <div class="row"><span class="yr">2024</span><span data-es="Tecnicatura en Ciencia de Datos e IA, finalizada" data-en="Data Science and AI technical degree, completed">Tecnicatura en Ciencia de Datos e IA, finalizada</span></div>
+    <div class="row now"><span class="yr">2024–26</span><span data-es="Data Entry, con evolución a análisis y automatización" data-en="Data Entry, growing into analysis and automation">Data Entry, con evolución a análisis y automatización</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="proyectos">
+  <div class="wrap">
+    <span class="label" data-es="Proyectos" data-en="Projects">Proyectos</span>
+    <h2 data-es="Trabajos con datos" data-en="Work with data">Trabajos con datos</h2>
+    <div class="projects">
+
+      <article class="proj">
+        <div>
+          <span class="label">Tableau · RR. HH.</span>
+          <h3>Mosaico Humano de la Empresa</h3>
+          <p data-es="Narrativa visual en Tableau Story para el equipo de Recursos Humanos y la gerencia. Explora cómo se distribuye la fuerza laboral por país, unidad de negocio, género, etnia y edad, y cómo varía el salario anual promedio entre 2000 y 2021."
+             data-en="A Tableau Story built for the Human Resources team and management. It explores how the workforce is distributed by country, business unit, gender, ethnicity and age, and how average annual salary changes between 2000 and 2021.">Narrativa visual en Tableau Story para el equipo de Recursos Humanos y la gerencia. Explora cómo se distribuye la fuerza laboral por país, unidad de negocio, género, etnia y edad, y cómo varía el salario anual promedio entre 2000 y 2021.</p>
+          <p data-es="Objetivo: detectar disparidades salariales entre países, zonas con alta concentración de empleados y la diversidad étnica y cultural de cada ubicación."
+             data-en="Goal: find salary gaps between countries, areas with a high concentration of employees, and the ethnic and cultural diversity of each location.">Objetivo: detectar disparidades salariales entre países, zonas con alta concentración de empleados y la diversidad étnica y cultural de cada ubicación.</p>
+          <ul class="tags"><li>Tableau</li><li>Storytelling</li><li>Dashboard</li><li>RR. HH.</li></ul>
+          <div class="links"><a href="proyecto-tableau.html" data-es="Ver proyecto →" data-en="View project →">Ver proyecto →</a></div>
+          
+        </div>
+        <div class="viz">
+          <span class="label" data-es="Del dashboard: empleados por unidad de negocio" data-en="From the dashboard: employees by business unit">Del dashboard: empleados por unidad de negocio</span>
+          <div class="bars" role="img" aria-label="Manufacturing 269, Speciality Products 265, Corporate 237, Research and Development 229">
+            <div class="b"><span>Manufacturing</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="n">269</span></div>
+            <div class="b"><span>Speciality Prod.</span><span class="track"><span class="fill" style="display:block;width:98.5%"></span></span><span class="n">265</span></div>
+            <div class="b"><span>Corporate</span><span class="track"><span class="fill" style="display:block;width:88%"></span></span><span class="n">237</span></div>
+            <div class="b"><span>R&amp;D</span><span class="track"><span class="fill" style="display:block;width:85.1%"></span></span><span class="n">229</span></div>
+          </div>
+          <span class="label" style="display:block;margin-top:18px" data-es="Género · 1.000 empleados" data-en="Gender · 1,000 employees">Género · 1.000 empleados</span>
+          <div class="split" role="img" aria-label="518 mujeres, 482 hombres"><span style="width:51.8%"></span><span style="width:48.2%"></span></div>
+          <div class="splitkey"><span data-es="518 mujeres" data-en="518 female">518 mujeres</span><span data-es="482 hombres" data-en="482 male">482 hombres</span></div>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div>
+          <span class="label">Excel · Análisis</span>
+          <h3 data-es="Análisis de admisiones hospitalarias" data-en="Hospital admissions analysis">Análisis de admisiones hospitalarias</h3>
+          <p data-es="Proyecto en Excel que parte de una base cruda de pacientes (condición médica, tipo de admisión, obra social, medicación, resultados) y la depura para responder preguntas de negocio. Agregué una columna calculada de días de internación y armé un dashboard."
+             data-en="An Excel project that starts from a raw patient dataset (medical condition, admission type, insurance, medication, test results) and cleans it to answer business questions. I added a calculated column for length of stay and built a dashboard.">Proyecto en Excel que parte de una base cruda de pacientes (condición médica, tipo de admisión, obra social, medicación, resultados) y la depura para responder preguntas de negocio. Agregué una columna calculada de días de internación y armé un dashboard.</p>
+          <ul class="tags"><li>Excel</li><li data-es="Limpieza de datos" data-en="Data cleaning">Limpieza de datos</li><li>Dashboard</li></ul>
+          <div class="links"><a href="proyecto-excel.html" data-es="Ver proyecto →" data-en="View project →">Ver proyecto →</a><a href="https://docs.google.com/spreadsheets/d/1Sq4FCIFOj9ElXQaiXOMAbnEh3iZlpuXp/edit?gid=517868026#gid=517868026" target="_blank" rel="noopener" data-es="Abrir planilla ↗" data-en="Open spreadsheet ↗">Abrir planilla ↗</a></div>
+        </div>
+        <div class="viz">
+          <span class="label" data-es="Hojas del libro" data-en="Workbook sheets">Hojas del libro</span>
+          <ul class="sheets"><li>BASE</li><li>BASE DEPURADA</li><li>PREGUNTAS Y RESPUESTAS</li><li>DASHBOARD</li><li>AUXILIAR</li></ul>
+          <p class="note" data-es="Se recorre en orden: base original, base limpia, preguntas con sus respuestas y dashboard final." data-en="Read it in order: original data, clean data, questions with answers and the final dashboard.">Se recorre en orden: base original, base limpia, preguntas con sus respuestas y dashboard final.</p>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div>
+          <span class="label">QA · Testing</span>
+          <h3 data-es="Proyecto de QA" data-en="QA project">Proyecto de QA</h3>
+          <p data-es="La carpeta general reúne mis pruebas funcionales sobre dos sitios web de práctica, Automation Exercise y Sauce Demo, cada una con su propia carpeta."
+             data-en="The main folder gathers my functional tests on two practice websites, Automation Exercise and Sauce Demo, each with its own folder.">La carpeta general reúne mis pruebas funcionales sobre dos sitios web de práctica, Automation Exercise y Sauce Demo, cada una con su propia carpeta.</p>
+          <ul class="tags"><li>QA</li><li data-es="Testing funcional" data-en="Functional testing">Testing funcional</li><li>Katalon Studio</li></ul>
+          <div class="links"><a href="proyecto-qa.html" data-es="Ver proyecto →" data-en="View project →">Ver proyecto →</a><a href="https://drive.google.com/drive/folders/1R2BQRx7Y_vscfgxoiwQEg59OoAcHgu_w" target="_blank" rel="noopener" data-es="Carpeta general ↗" data-en="Main folder ↗">Carpeta general ↗</a><a href="https://drive.google.com/drive/folders/1Ms6RF7W-W80MEBn2wlWIKZlh6PPxAv-M" target="_blank" rel="noopener">Automation Exercise ↗</a><a href="https://drive.google.com/drive/folders/1Ycp0-eSN6AlOoPpKpxJ3G5ltyTuq-7gZ?usp=sharing" target="_blank" rel="noopener">Sauce Demo ↗</a></div>
+        </div>
+        <div class="viz">
+          <span class="label" data-es="Por qué importa en datos" data-en="Why it matters in data">Por qué importa en datos</span>
+          <p class="note" style="margin-top:0" data-es="Probar antes de entregar es la misma disciplina que validar un dato antes de usarlo." data-en="Testing before delivery is the same discipline as validating data before using it.">Probar antes de entregar es la misma disciplina que validar un dato antes de usarlo.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="desarrollo">
+  <div class="wrap">
+    <span class="label" data-es="En desarrollo" data-en="In progress">En desarrollo</span>
+    <h2 data-es="Proyectos que vienen" data-en="Upcoming projects">Proyectos que vienen</h2>
+    <div class="ideas">
+      <div class="idea"><span class="status" data-es="Idea" data-en="Idea">Idea</span><h3 data-es="Desplazamientos del terreno en Comodoro Rivadavia" data-en="Ground movement in Comodoro Rivadavia">Desplazamientos del terreno en Comodoro Rivadavia</h3><p data-es="Análisis de datos de desplazamiento de tierra y evaluación de si es posible anticipar nuevos eventos." data-en="Analysis of ground displacement data and an assessment of whether new events can be anticipated.">Análisis de datos de desplazamiento de tierra y evaluación de si es posible anticipar nuevos eventos.</p></div>
+      <div class="idea"><span class="status" data-es="Idea" data-en="Idea">Idea</span><h3 data-es="Derrames de petróleo en el sur" data-en="Oil spills in southern Argentina">Derrames de petróleo en el sur</h3><p data-es="Exploración de datos de derrames: dónde, cuándo y con qué frecuencia ocurren." data-en="Exploration of spill data: where, when and how often they happen.">Exploración de datos de derrames: dónde, cuándo y con qué frecuencia ocurren.</p></div>
+      <div class="idea"><span class="status" data-es="Idea" data-en="Idea">Idea</span><h3 data-es="Predicción de fallas de maquinaria petrolera" data-en="Oil equipment failure prediction">Predicción de fallas de maquinaria petrolera</h3><p data-es="Modelo de mantenimiento predictivo para anticipar fallas antes de que paren la operación." data-en="A predictive maintenance model to anticipate failures before they stop operations.">Modelo de mantenimiento predictivo para anticipar fallas antes de que paren la operación.</p></div>
+      <div class="idea"><span class="status" data-es="Idea" data-en="Idea">Idea</span><h3 data-es="Segmentación de clientes" data-en="Customer segmentation">Segmentación de clientes</h3><p data-es="Agrupar clientes por comportamiento para orientar acciones comerciales." data-en="Group customers by behavior to guide commercial actions.">Agrupar clientes por comportamiento para orientar acciones comerciales.</p></div>
+      <div class="idea"><span class="status" data-es="Idea" data-en="Idea">Idea</span><h3 data-es="Efectividad de una campaña de marketing" data-en="Marketing campaign effectiveness">Efectividad de una campaña de marketing</h3><p data-es="Medir qué canales y mensajes convierten mejor y cuánto cuesta cada resultado." data-en="Measure which channels and messages convert best and what each result costs.">Medir qué canales y mensajes convierten mejor y cuánto cuesta cada resultado.</p></div>
+      <div class="idea"><span class="status" data-es="Idea" data-en="Idea">Idea</span><h3 data-es="Predicción de demanda" data-en="Demand forecasting">Predicción de demanda</h3><p data-es="Pronóstico de ventas o consultas para planificar stock y recursos." data-en="Forecasting of sales or requests to plan stock and resources.">Pronóstico de ventas o consultas para planificar stock y recursos.</p></div>
+      <div class="idea"><span class="status" data-es="Idea" data-en="Idea">Idea</span><h3 data-es="Chatbot con IA" data-en="AI chatbot">Chatbot con IA</h3><p data-es="Un asistente que responde preguntas frecuentes con IA generativa, como proyecto independiente." data-en="An assistant that answers frequently asked questions with generative AI, as a standalone project.">Un asistente que responde preguntas frecuentes con IA generativa, como proyecto independiente.</p></div>
+      <div class="idea"><span class="status" data-es="En curso" data-en="In progress">En curso</span><h3 data-es="Revisión QA de un sitio web real" data-en="QA review of a real website">Revisión QA de un sitio web real</h3><p data-es="Pruebas funcionales y propuesta de mejora de la experiencia de un sitio de un consultorio, trabajado como cliente." data-en="Functional tests and an experience improvement proposal for a clinic website, worked on as a client.">Pruebas funcionales y propuesta de mejora de la experiencia de un sitio de un consultorio, trabajado como cliente.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="experiencia">
+  <div class="wrap">
+    <span class="label" data-es="Experiencia" data-en="Experience">Experiencia</span>
+    <h2 data-es="Dónde trabajé" data-en="Where I have worked">Dónde trabajé</h2>
+    <div class="jobs">
+      <div class="job">
+        <div class="when">2024 – 2026</div>
+        <div>
+          <h3 data-es="Data Entry, con evolución a análisis, automatización y QA" data-en="Data Entry, growing into analysis, automation and QA">Data Entry, con evolución a análisis, automatización y QA</h3>
+          <p class="org">Córdoba, Argentina</p>
+          <ul>
+            <li data-es="Pipelines ETL con Python y SQL para integrar y transformar datos comerciales con trazabilidad." data-en="ETL pipelines with Python and SQL to integrate and transform commercial data with traceability.">Pipelines ETL con Python y SQL para integrar y transformar datos comerciales con trazabilidad.</li>
+            <li data-es="Web scraping con Python y Selenium para adquirir y validar información, eliminando tareas manuales." data-en="Web scraping with Python and Selenium to collect and validate information, removing manual tasks.">Web scraping con Python y Selenium para adquirir y validar información, eliminando tareas manuales.</li>
+            <li data-es="Migraciones de bases MySQL con controles de integridad y auditoría." data-en="MySQL database migrations with integrity and audit controls.">Migraciones de bases MySQL con controles de integridad y auditoría.</li>
+            <li data-es="Plantillas y marcos de trabajo que ordenaron el flujo de datos entre Implementación y Cobros." data-en="Templates and frameworks that streamlined data flow between Implementation and Collections.">Plantillas y marcos de trabajo que ordenaron el flujo de datos entre Implementación y Cobros.</li>
+            <li data-es="Pruebas funcionales como tester de los sistemas internos." data-en="Functional testing as a tester of internal systems.">Pruebas funcionales como tester de los sistemas internos.</li>
+            <li data-es="Equipo Agile/Scrum junto al área de desarrollo." data-en="Agile/Scrum team working with the development area.">Equipo Agile/Scrum junto al área de desarrollo.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job">
+        <div class="when">2022 – 2024</div>
+        <div>
+          <h3 data-es="Auxiliar Administrativo Contable" data-en="Accounting Administrative Assistant">Auxiliar Administrativo Contable</h3>
+          <p class="org" data-es="Estudio contable · Córdoba, Argentina" data-en="Accounting firm · Córdoba, Argentina">Estudio contable · Córdoba, Argentina</p>
+          <ul>
+            <li data-es="Conciliación y análisis de datos financieros en Tango y Zeus, con cumplimiento ante AFIP." data-en="Reconciliation and analysis of financial data in Tango and Zeus, in compliance with AFIP.">Conciliación y análisis de datos financieros en Tango y Zeus, con cumplimiento ante AFIP.</li>
+            <li data-es="Detección de inconsistencias en cuentas y verificación de declaraciones: atención al detalle aplicada a datos estructurados." data-en="Detection of inconsistencies in accounts and review of tax filings: attention to detail applied to structured data.">Detección de inconsistencias en cuentas y verificación de declaraciones: atención al detalle aplicada a datos estructurados.</li>
+            <li data-es="Elaboración y coordinación de calendarios fiscales mensuales, recategorizaciones de Monotributo y presentación de declaraciones." data-en="Preparation and coordination of monthly tax calendars, Monotributo recategorizations and filing of tax returns.">Elaboración y coordinación de calendarios fiscales mensuales, recategorizaciones de Monotributo y presentación de declaraciones.</li>
+            <li data-es="Optimización de la facturación, carga de comprobantes y seguimiento de pagos." data-en="Billing process improvements, entry of invoices and payment tracking.">Optimización de la facturación, carga de comprobantes y seguimiento de pagos.</li>
+            <li data-es="Tareas auxiliares en balances y gestión de registros financieros anuales. Uso de AFIP, SIAP, AGIP, ARBA y sistemas contables como Tango y Zeus." data-en="Support on balance sheets and annual financial records. Use of AFIP, SIAP, AGIP, ARBA and accounting systems such as Tango and Zeus.">Tareas auxiliares en balances y gestión de registros financieros anuales. Uso de AFIP, SIAP, AGIP, ARBA y sistemas contables como Tango y Zeus.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:48px" data-es="Habilidades" data-en="Skills">Habilidades</h2>
+    <div class="skills">
+      <div><h3 data-es="Lenguajes" data-en="Languages">Lenguajes</h3><ul><li>Python</li><li>SQL (MySQL)</li><li>Selenium</li></ul></div>
+      <div><h3>Data</h3><ul><li>ETL</li><li>Web scraping</li><li data-es="Limpieza de datos" data-en="Data cleaning">Limpieza de datos</li><li data-es="Análisis exploratorio" data-en="Exploratory analysis">Análisis exploratorio</li><li>Orange</li></ul></div>
+      <div><h3 data-es="Visualización" data-en="Visualization">Visualización</h3><ul><li>Tableau</li><li data-es="Excel avanzado" data-en="Advanced Excel">Excel avanzado</li></ul></div>
+      <div><h3 data-es="IA y herramientas" data-en="AI and tools">IA y herramientas</h3><ul><li data-es="IA generativa" data-en="Generative AI">IA generativa</li><li>Git / GitHub</li><li>Visual Studio Code</li></ul></div>
+      <div><h3>QA</h3><ul><li>Katalon Studio</li><li data-es="Testing funcional" data-en="Functional testing">Testing funcional</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <span class="label" data-es="Contacto" data-en="Contact">Contacto</span>
+    <h2 data-es="Hablemos" data-en="Let's talk">Hablemos</h2>
+    <div class="contact">
+      <div class="line"><span class="k">Email</span><span id="mail">noelia98.soto@gmail.com</span><button type="button" id="copy" data-es="Copiar" data-en="Copy">Copiar</button></div>
+      <div class="line"><span class="k">LinkedIn</span><a href="https://linkedin.com/in/noeliasoto" target="_blank" rel="noopener">linkedin.com/in/noeliasoto</a></div>
+      <div class="line"><span class="k">Instagram</span><a href="https://www.instagram.com/soto.noelia_/" target="_blank" rel="noopener">@soto.noelia_</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Noelia Soto · Córdoba, Argentina · 2026</div></footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('[data-es]');
+  var W={es:['decisiones claras','procesos automáticos','reportes confiables','dashboards claros'],
+         en:['clear decisions','automated processes','reliable reports','clear dashboards']};
+  var lang='es',idx=0,sw=document.getElementById('swap');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setLang(l){
+    lang=l;
+    els.forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
+    sw.textContent=W[l][idx];
+    document.documentElement.lang=l;
+    document.getElementById('b-es').setAttribute('aria-pressed',l==='es');
+    document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+    try{localStorage.setItem('lang',l)}catch(e){}
+  }
+  document.getElementById('b-es').onclick=function(){setLang('es')};
+  document.getElementById('b-en').onclick=function(){setLang('en')};
+  var saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+  if(!saved){
+    var nl=(navigator.languages&&navigator.languages[0])||navigator.language||'es';
+    saved=String(nl).toLowerCase().indexOf('es')===0?'es':'en';
+  }
+  if(saved==='en')setLang('en');
+  if(!reduce){
+    setInterval(function(){
+      sw.classList.add('out');
+      setTimeout(function(){idx=(idx+1)%W[lang].length;sw.textContent=W[lang][idx];sw.classList.remove('out')},350);
+    },2600);
+  }
+  document.getElementById('board').onclick=function(){
+    var d=this.querySelector('.drop'),p=d.parentNode,n=d.nextSibling;
+    p.removeChild(d);void p.offsetWidth;p.insertBefore(d,n);
+  };
+  document.getElementById('copy').onclick=function(){
+    var t=document.getElementById('mail'),b=this,en=document.documentElement.lang==='en';
+    function done(){b.textContent=en?'Copied':'Copiado'}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t.textContent).then(done,function(){sel(t)});
+    }else sel(t);
+  };
+  function sel(n){var r=document.createRange();r.selectNodeContents(n);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+})();
+</script>
+
+</body>
+</html>

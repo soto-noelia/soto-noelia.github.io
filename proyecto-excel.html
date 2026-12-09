@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admisiones Hospitalarias · Noelia Soto</title>
+<meta name="description" content="Proyecto de Excel de Noelia Soto: limpieza y análisis de 10.000 admisiones hospitalarias con fórmulas, tablas dinámicas y dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: libro contable. Columna única de lectura, líneas de renglón, cifras en mono. */
+:root{
+  --paper:#F2F5F4; --card:#FFFFFF; --ink:#13212B; --muted:#55656F; --rule:#D3DCDA;
+  --accent:#0B6B73; --accent-ink:#FFFFFF; --mark:#DDEFEC;
+  --f-display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E171D; --card:#15222B; --ink:#E7EEF0; --muted:#97A8B1; --rule:#26363F;
+  --accent:#4FC3CC; --accent-ink:#06191C; --mark:#143038; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:hover{color:var(--accent)}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-family:var(--f-mono);font-size:.78rem;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:4px}
+.tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-.02em;margin-block:10px 16px}
+.hero h1 .pre{display:block}
+.hero h1 .swap{display:block;color:var(--accent);min-height:1.2em;transition:opacity .35s,transform .35s}
+.hero h1 .swap.out{opacity:0;transform:translateY(8px)}
+.hero .role-old{font-family:var(--f-display);font-size:1.25rem;color:var(--accent);font-weight:500}
+.hero .lead{margin-top:18px;max-width:52ch;color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{color:var(--accent);background:transparent}
+
+.ledger{background:var(--card);border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-size:.82rem}
+.ledger .head{padding:10px 14px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.ledger .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule)}
+.ledger .row:last-child{border-bottom:0}
+.ledger .yr{color:var(--muted)}
+.ledger .row.now{background:var(--mark)}
+
+
+.aside{display:grid;gap:28px;min-width:0;align-content:start}
+.copy{position:relative;z-index:2;padding-block:24px}
+.board{position:relative;height:560px;cursor:pointer;min-width:0}
+.board .bg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--f-display);font-weight:700;font-size:clamp(2.2rem,5.2vw,4.4rem);line-height:.92;text-transform:uppercase;color:var(--mark);letter-spacing:-.03em;user-select:none;overflow:hidden}
+.drop{position:absolute;left:50%;top:0;width:250px;margin-left:-125px;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.swing{transform-origin:50% 0;animation:swing 3.4s ease-out .75s both}
+.strap{width:22px;height:200px;margin:0 auto;background:var(--accent);overflow:hidden;display:flex;justify-content:center}
+.strap span{writing-mode:vertical-rl;font-family:var(--f-mono);font-size:.56rem;letter-spacing:.22em;color:var(--accent-ink);opacity:.85;white-space:nowrap;line-height:22px}
+.clip{width:34px;height:22px;margin:-2px auto 0;border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;position:relative;opacity:.75}
+.clip::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid var(--ink)}
+.badge{position:relative;margin-top:2px;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 16px 32px rgba(10,30,40,.2)}
+.badge .band{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;padding:9px 16px}
+.badge .id{display:flex;gap:12px;align-items:center;padding:18px 16px 8px}
+.badge .mono{flex:none;width:56px;height:56px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.35rem;font-weight:700}
+.badge .nm{font-size:1.2rem}
+.badge .rl{color:var(--accent);font-size:.82rem;font-weight:500;margin-top:2px}
+.badge .tech{padding:0 16px;font-size:.78rem;color:var(--muted)}
+.badge .meta{margin:14px 16px 0;display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--rule)}
+.badge .meta div{display:block}
+.badge dt{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.badge dd{margin:2px 0 0;font-family:var(--f-mono);font-size:.78rem}
+.badge .bars{margin:14px 16px 16px;height:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}
+@keyframes swing{0%{transform:rotate(0)}18%{transform:rotate(9deg)}38%{transform:rotate(-6deg)}58%{transform:rotate(3.5deg)}78%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
+.proj,.idea{position:relative}
+.proj::before,.idea::before{content:"";position:absolute;top:8px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:4px;background:var(--paper);border:1px solid var(--rule)}
+section{padding-block:44px;border-top:1px solid var(--rule)}
+section>.wrap>h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:6px 0 24px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px}
+.about p+p{margin-top:14px}
+.about .col{max-width:62ch}
+dl.facts{margin:0;display:grid;gap:14px}
+dl.facts dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl.facts dd{margin:2px 0 0}
+
+.projects{display:grid;gap:20px}
+.proj{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
+.proj h3{font-size:1.35rem;margin:6px 0 10px}
+.proj p+p{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.tags li{font-family:var(--f-mono);font-size:.75rem;background:var(--mark);padding:2px 8px;border-radius:3px}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:16px;font-weight:500}
+.pend{color:var(--muted);font-size:.85rem}
+.viz{border-left:1px solid var(--rule);padding-left:22px;min-width:0}
+.viz .label{margin-bottom:10px;display:block}
+.bars{display:grid;gap:8px;font-family:var(--f-mono);font-size:.78rem}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.bars .track{height:12px;background:var(--mark)}
+.bars .fill{height:100%;background:var(--accent)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;margin-top:6px}
+.split span:first-child{background:var(--accent)}
+.split span:last-child{background:var(--ink);opacity:.55}
+.splitkey{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.sheets{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sheets li{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--rule);padding:3px 8px;border-bottom:2px solid var(--accent)}
+.note{font-size:.88rem;color:var(--muted);margin-top:12px}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.idea{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.idea h3{font-size:1.05rem;margin:8px 0}
+.idea p{font-size:.92rem;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.jobs{display:grid;gap:26px}
+.job{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px}
+.job .when{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.job h3{font-size:1.1rem}
+.job .org{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+.job ul{margin:0;padding-left:1.1em}
+.job li+li{margin-top:6px}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.skills h3{font-size:.95rem;margin-bottom:8px}
+.skills ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.95rem}
+.skills li{padding-bottom:4px;border-bottom:1px solid var(--rule)}
+
+.contact{display:grid;gap:12px;max-width:520px}
+.contact .line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.contact .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:6.5em}
+.contact button{font:inherit;font-size:.8rem;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:2px 10px;cursor:pointer}
+footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+
+@media (max-width:760px){
+  .hero,.about,.proj{grid-template-columns:minmax(0,1fr)}
+  .viz{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:18px}
+  .job{grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero{padding-block:24px 28px}
+  .board{height:500px}
+  .hero h1 .swap{min-height:1.2em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop,.swing{animation:none}.hero h1 .swap{transition:none}}
+</style>
+<style>
+.pg{padding-block:40px 28px}
+.pg h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.02em;margin:10px 0 14px}
+.pg .lede{max-width:62ch;color:var(--ink)}
+.back{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);text-decoration:none}
+.sec{padding-block:36px;border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(1.4rem,3.4vw,1.9rem);margin:6px 0 16px}
+.sec p+p{margin-top:12px}
+.sec .txt{max-width:64ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.box h3{font-size:1rem;margin-bottom:6px}
+.box p{color:var(--muted);font-size:.95rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{border-top:2px solid var(--ink);padding-top:10px}
+.kpi b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#00101f}
+figcaption{margin-top:10px;font-size:.9rem;color:var(--muted)}
+ol.steps{margin:0;padding-left:1.2em;display:grid;gap:10px;max-width:64ch}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:10px;max-width:64ch}
+.nav2{display:flex;gap:14px;align-items:center;padding-block:12px;flex-wrap:wrap}
+.nav2 .brand{margin-right:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav2">
+    <a class="brand" href="./">Noelia Soto</a>
+    <a class="back" href="./" data-es="← Volver al portfolio" data-en="← Back to portfolio">← Volver al portfolio</a>
+    <div class="tools" role="group" aria-label="Idioma / Language">
+      <button id="b-es" type="button" aria-pressed="true">ES</button>
+      <button id="b-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap pg">
+  <span class="label">Excel · <span data-es="Análisis de datos" data-en="Data analysis">Análisis de datos</span></span>
+  <h1 data-es="Análisis de admisiones hospitalarias" data-en="Hospital admissions analysis">Análisis de admisiones hospitalarias</h1>
+  <p class="lede" data-es="Proyecto en Excel que parte de una base de 10.000 admisiones hospitalarias, la depura y responde preguntas de negocio con fórmulas y un dashboard." data-en="An Excel project that starts from a dataset of 10,000 hospital admissions, cleans it and answers business questions with formulas and a dashboard.">Proyecto en Excel que parte de una base de 10.000 admisiones hospitalarias, la depura y responde preguntas de negocio con fórmulas y un dashboard.</p>
+  <ul class="tags"><li>Excel</li><li data-es="Limpieza de datos" data-en="Data cleaning">Limpieza de datos</li><li data-es="Tablas dinámicas" data-en="Pivot tables">Tablas dinámicas</li><li>Dashboard</li></ul>
+  <div class="links"><a href="https://docs.google.com/spreadsheets/d/1Sq4FCIFOj9ElXQaiXOMAbnEh3iZlpuXp/edit?gid=517868026#gid=517868026" target="_blank" rel="noopener" data-es="Abrir la planilla ↗" data-en="Open the spreadsheet ↗">Abrir la planilla ↗</a></div>
+</div>
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="El reto" data-en="The challenge">El reto</span>
+  <h2 data-es="Convertir una base cruda en respuestas" data-en="Turning a raw dataset into answers">Convertir una base cruda en respuestas</h2>
+  <div class="txt"><p data-es="La base original venía en una sola columna de texto. El trabajo fue ordenarla, limpiarla y usarla para responder preguntas sobre pacientes, condiciones médicas, estadías y tipos de ingreso." data-en="The original dataset came as a single text column. The work was to organize it, clean it and use it to answer questions about patients, medical conditions, length of stay and admission types.">La base original venía en una sola columna de texto. El trabajo fue ordenarla, limpiarla y usarla para responder preguntas sobre pacientes, condiciones médicas, estadías y tipos de ingreso.</p></div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Los datos" data-en="The data">Los datos</span>
+  <h2 data-es="10.000 pacientes, de 2018 a 2023" data-en="10,000 patients, from 2018 to 2023">10.000 pacientes, de 2018 a 2023</h2>
+  <div class="txt"><p data-es="Cada registro tiene edad, género, grupo sanguíneo, condición médica, fechas de ingreso y de alta, médico, hospital, obra social, monto, habitación, tipo de admisión, medicación y resultado de los estudios." data-en="Each record has age, gender, blood type, medical condition, admission and discharge dates, doctor, hospital, insurance provider, billing amount, room, admission type, medication and test results.">Cada registro tiene edad, género, grupo sanguíneo, condición médica, fechas de ingreso y de alta, médico, hospital, obra social, monto, habitación, tipo de admisión, medicación y resultado de los estudios.</p></div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Cómo lo armé" data-en="How I built it">Cómo lo armé</span>
+  <h2 data-es="Cuatro hojas, un recorrido" data-en="Four sheets, one path">Cuatro hojas, un recorrido</h2>
+  <ol class="steps"><li data-es="BASE: la base original, tal como llegó." data-en="BASE: the original dataset, as it arrived.">BASE: la base original, tal como llegó.</li><li data-es="BASE DEPURADA: separé los datos en columnas y agregué dos columnas calculadas, el año de ingreso y los días de internación." data-en="BASE DEPURADA: I split the data into columns and added two calculated columns, admission year and days of stay.">BASE DEPURADA: separé los datos en columnas y agregué dos columnas calculadas, el año de ingreso y los días de internación.</li><li data-es="PREGUNTAS Y RESPUESTAS: respondí preguntas de negocio con fórmulas como CONTARA, PROMEDIO, CONTAR.SI.CONJUNTO, MAX.SI.CONJUNTO e INDICE con COINCIDIR." data-en="QUESTIONS AND ANSWERS: I answered business questions with formulas such as COUNTA, AVERAGE, COUNTIFS, MAXIFS and INDEX with MATCH.">PREGUNTAS Y RESPUESTAS: respondí preguntas de negocio con fórmulas como CONTARA, PROMEDIO, CONTAR.SI.CONJUNTO, MAX.SI.CONJUNTO e INDICE con COINCIDIR.</li><li data-es="AUXILIAR y DASHBOARD: tablas dinámicas de apoyo y un tablero con siete gráficos de barras y anillos." data-en="AUXILIAR and DASHBOARD: supporting pivot tables and a dashboard with seven bar and doughnut charts.">AUXILIAR y DASHBOARD: tablas dinámicas de apoyo y un tablero con siete gráficos de barras y anillos.</li></ol>
+</div></section>
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Resultados" data-en="Results">Resultados</span>
+  <h2 data-es="Qué encontré en los datos" data-en="What I found in the data">Qué encontré en los datos</h2>
+  <div class="kpis"><div class="kpi"><b>51</b><span data-es="edad promedio, en años" data-en="average age, in years">edad promedio, en años</span></div><div class="kpi"><b>1.708</b><span data-es="pacientes con asma, la condición más frecuente" data-en="patients with asthma, the most frequent condition">pacientes con asma, la condición más frecuente</span></div><div class="kpi"><b>5.009</b><span data-es="pacientes con sangre Rh negativo" data-en="patients with Rh-negative blood">pacientes con sangre Rh negativo</span></div></div><div class="two"><div class="box"><h3 data-es="Pacientes por condición médica" data-en="Patients by medical condition">Pacientes por condición médica</h3><div class="bars" style="margin-top:12px"><div class="b"><span data-es="Asma" data-en="Asthma">Asma</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="n">1.708</span></div><div class="b"><span data-es="Cáncer" data-en="Cancer">Cáncer</span><span class="track"><span class="fill" style="display:block;width:99.7%"></span></span><span class="n">1.703</span></div><div class="b"><span data-es="Hipertensión" data-en="Hypertension">Hipertensión</span><span class="track"><span class="fill" style="display:block;width:98.8%"></span></span><span class="n">1.688</span></div><div class="b"><span data-es="Artritis" data-en="Arthritis">Artritis</span><span class="track"><span class="fill" style="display:block;width:96.6%"></span></span><span class="n">1.650</span></div><div class="b"><span data-es="Obesidad" data-en="Obesity">Obesidad</span><span class="track"><span class="fill" style="display:block;width:95.3%"></span></span><span class="n">1.628</span></div><div class="b"><span data-es="Diabetes" data-en="Diabetes">Diabetes</span><span class="track"><span class="fill" style="display:block;width:95.0%"></span></span><span class="n">1.623</span></div></div></div><div class="box"><h3 data-es="Pacientes por rango de edad" data-en="Patients by age range">Pacientes por rango de edad</h3><div class="bars" style="margin-top:12px"><div class="b"><span data-es="18 a 40" data-en="18 to 40">18 a 40</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="n">3.407</span></div><div class="b"><span data-es="41 a 60" data-en="41 to 60">41 a 60</span><span class="track"><span class="fill" style="display:block;width:86.1%"></span></span><span class="n">2.932</span></div><div class="b"><span data-es="61 a 80" data-en="61 to 80">61 a 80</span><span class="track"><span class="fill" style="display:block;width:87.1%"></span></span><span class="n">2.968</span></div><div class="b"><span data-es="81 o más" data-en="81 or more">81 o más</span><span class="track"><span class="fill" style="display:block;width:20.3%"></span></span><span class="n">693</span></div></div></div><div class="box"><h3 data-es="Ingresos por diabetes, por año" data-en="Diabetes admissions by year">Ingresos por diabetes, por año</h3><div class="bars" style="margin-top:12px"><div class="b"><span data-es="2018" data-en="2018">2018</span><span class="track"><span class="fill" style="display:block;width:14.5%"></span></span><span class="n">50</span></div><div class="b"><span data-es="2019" data-en="2019">2019</span><span class="track"><span class="fill" style="display:block;width:86.7%"></span></span><span class="n">300</span></div><div class="b"><span data-es="2020" data-en="2020">2020</span><span class="track"><span class="fill" style="display:block;width:97.7%"></span></span><span class="n">338</span></div><div class="b"><span data-es="2021" data-en="2021">2021</span><span class="track"><span class="fill" style="display:block;width:100.0%"></span></span><span class="n">346</span></div><div class="b"><span data-es="2022" data-en="2022">2022</span><span class="track"><span class="fill" style="display:block;width:98.8%"></span></span><span class="n">342</span></div><div class="b"><span data-es="2023" data-en="2023">2023</span><span class="track"><span class="fill" style="display:block;width:71.4%"></span></span><span class="n">247</span></div></div></div></div><ul class="plain" style="margin-top:28px"><li data-es="Las seis condiciones están muy parejas, entre 1.623 y 1.708 pacientes cada una." data-en="The six conditions are very evenly spread, between 1,623 and 1,708 patients each.">Las seis condiciones están muy parejas, entre 1.623 y 1.708 pacientes cada una.</li><li data-es="Los ingresos por diabetes tuvieron su pico en 2021, con 346 pacientes." data-en="Diabetes admissions peaked in 2021, with 346 patients.">Los ingresos por diabetes tuvieron su pico en 2021, con 346 pacientes.</li><li data-es="Hay 858 pacientes con artritis mayores de 50 años y 852 hombres con hipertensión." data-en="There are 858 arthritis patients over 50 and 852 men with hypertension.">Hay 858 pacientes con artritis mayores de 50 años y 852 hombres con hipertensión.</li><li data-es="Entre los pacientes con obesidad hay 838 mujeres y 790 hombres." data-en="Among obesity patients there are 838 women and 790 men.">Entre los pacientes con obesidad hay 838 mujeres y 790 hombres.</li><li data-es="En 2020 hubo 683 internaciones de emergencia." data-en="In 2020 there were 683 emergency admissions.">En 2020 hubo 683 internaciones de emergencia.</li><li data-es="La internación más larga fue de 30 días, en las seis condiciones." data-en="The longest stay was 30 days, across all six conditions.">La internación más larga fue de 30 días, en las seis condiciones.</li></ul><div class="cta"><a class="btn main" href="./" data-es="Volver al portfolio" data-en="Back to portfolio">Volver al portfolio</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">Noelia Soto · Córdoba, Argentina · 2026</div></footer>
+<script>
+(function(){
+  var els=document.querySelectorAll('[data-es]');
+  function setLang(l){
+    els.forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
+    document.documentElement.lang=l;
+    document.getElementById('b-es').setAttribute('aria-pressed',l==='es');
+    document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+    try{localStorage.setItem('lang',l)}catch(e){}
+  }
+  document.getElementById('b-es').onclick=function(){setLang('es')};
+  document.getElementById('b-en').onclick=function(){setLang('en')};
+  var saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+  if(!saved){var nl=(navigator.languages&&navigator.languages[0])||navigator.language||'es';saved=String(nl).toLowerCase().indexOf('es')===0?'es':'en'}
+  if(saved==='en')setLang('en');
+})();
+</script>
+</body>
+</html>
