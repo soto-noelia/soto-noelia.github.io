@@ -154,6 +154,20 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
   .board{height:500px}
   .hero h1 .swap{min-height:1.2em}
 }
+
+.burger{display:none;width:40px;height:34px;border:1px solid var(--rule);border-radius:4px;background:transparent;cursor:pointer;padding:0;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.burger span{display:block;width:18px;height:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+@media (max-width:760px){
+  .bar{flex-wrap:wrap;gap:8px 10px}
+  .brand{margin-right:auto}
+  .burger{display:flex}
+  nav{display:none;flex-basis:100%;order:5;flex-direction:column;gap:0;border-top:1px solid var(--rule);margin-top:4px}
+  nav.open{display:flex}
+  nav a{padding:12px 2px;font-size:1rem;border-bottom:1px solid var(--rule);color:var(--ink)}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop,.swing{animation:none}.hero h1 .swap{transition:none}}
 </style>
 
@@ -163,7 +177,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="#inicio">Noelia Soto</a>
-    <nav aria-label="Principal">
+    <nav aria-label="Principal" id="menu">
       <a href="#sobre-mi" data-es="Sobre mí" data-en="About">Sobre mí</a>
       <a href="#proyectos" data-es="Proyectos" data-en="Projects">Proyectos</a>
       <a href="#desarrollo" data-es="En desarrollo" data-en="In progress">En desarrollo</a>
@@ -174,6 +188,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
       <button id="b-es" type="button" aria-pressed="true">ES</button>
       <button id="b-en" type="button" aria-pressed="false">EN</button>
     </div>
+    <button class="burger" id="burger" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </div>
 </header>
 
@@ -187,6 +202,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
     <div class="cta">
       <a class="btn main" href="#proyectos" data-es="Ver proyectos" data-en="See projects">Ver proyectos</a>
       <a class="btn alt" href="#contacto" data-es="Contacto" data-en="Contact">Contacto</a>
+      <a class="btn alt" href="CV-Noelia-Soto.pdf" target="_blank" rel="noopener" data-es="Descargar CV" data-en="Download CV">Descargar CV</a>
     </div>
   </div>
   <div class="board" id="board" title="Tocá la credencial">
@@ -375,6 +391,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
     <h2 data-es="Hablemos" data-en="Let's talk">Hablemos</h2>
     <div class="contact">
       <div class="line"><span class="k">Email</span><span id="mail">noelia98.soto@gmail.com</span><button type="button" id="copy" data-es="Copiar" data-en="Copy">Copiar</button></div>
+      <div class="line"><span class="k">CV</span><a href="CV-Noelia-Soto.pdf" target="_blank" rel="noopener" data-es="Descargar CV (PDF)" data-en="Download CV (PDF)">Descargar CV (PDF)</a></div>
       <div class="line"><span class="k">LinkedIn</span><a href="https://linkedin.com/in/noeliasoto" target="_blank" rel="noopener">linkedin.com/in/noeliasoto</a></div>
       <div class="line"><span class="k">Instagram</span><a href="https://www.instagram.com/soto.noelia_/" target="_blank" rel="noopener">@soto.noelia_</a></div>
     </div>
@@ -426,6 +443,16 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
     }else sel(t);
   };
   function sel(n){var r=document.createRange();r.selectNodeContents(n);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('burger'),m=document.getElementById('menu');
+  if(!b||!m)return;
+  function set(o){m.classList.toggle('open',o);b.setAttribute('aria-expanded',o)}
+  b.addEventListener('click',function(){set(!m.classList.contains('open'))});
+  m.addEventListener('click',function(e){if(e.target.tagName==='A')set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
 })();
 </script>
 
