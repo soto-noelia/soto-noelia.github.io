@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2F5249">
+<title>Pozos que se paran en Golfo San Jorge · Noelia Soto</title>
+<meta name="description" content="Proyecto de Noelia Soto en Power BI, Python y Orange con datos públicos de la Secretaría de Energía: en qué se diferencian los pozos de petróleo que se pararon en Golfo San Jorge de los que siguieron produciendo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: libro contable. Columna única de lectura, líneas de renglón, cifras en mono. */
+:root{
+  --paper:#F5F1EB; --card:#FAF7F2; --ink:#1E2A27; --muted:#55615E; --rule:#DDD6CB;
+  --accent:#2F5249; --accent-ink:#F5F1EB; --mark:#E4E9E4; --rose:#E8B4B0;
+  --f-display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1A2421; --card:#22302C; --ink:#F5F1EB; --muted:#A9B5AF; --rule:#33433E;
+  --accent:#9DB4A4; --accent-ink:#1E2A27; --mark:#2B3A35; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1A2421; --card:#22302C; --ink:#F5F1EB; --muted:#A9B5AF; --rule:#33433E;
+  --accent:#9DB4A4; --accent-ink:#1E2A27; --mark:#2B3A35; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+a:hover{text-decoration-color:var(--rose);text-decoration-thickness:2px;text-underline-offset:3px}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:hover{color:var(--accent)}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-family:var(--f-mono);font-size:.78rem;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:4px}
+.tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-.02em;margin-block:10px 16px}
+.hero h1 .pre{display:block}
+.hero h1 .swap{display:block;color:var(--accent);min-height:1.2em;transition:opacity .35s,transform .35s}
+.hero h1 .swap.out{opacity:0;transform:translateY(8px)}
+.hero .role-old{font-family:var(--f-display);font-size:1.25rem;color:var(--accent);font-weight:500}
+.hero .lead{margin-top:18px;max-width:52ch;color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{color:var(--accent);background:transparent}
+
+.ledger{background:var(--card);border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-size:.82rem}
+.ledger .head{padding:10px 14px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.ledger .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule)}
+.ledger .row:last-child{border-bottom:0}
+.ledger .yr{color:var(--muted)}
+.ledger .row.now{background:var(--mark)}
+
+
+.aside{display:grid;gap:28px;min-width:0;align-content:start}
+.copy{position:relative;z-index:2;padding-block:24px}
+.board{position:relative;height:560px;cursor:pointer;min-width:0}
+.board .bg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--f-display);font-weight:700;font-size:clamp(2.2rem,5.2vw,4.4rem);line-height:.92;text-transform:uppercase;color:var(--mark);letter-spacing:-.03em;user-select:none;overflow:hidden}
+.drop{position:absolute;left:50%;top:0;width:250px;margin-left:-125px;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.swing{transform-origin:50% 0;animation:swing 3.4s ease-out .75s both}
+.strap{width:22px;height:200px;margin:0 auto;background:var(--accent);overflow:hidden;display:flex;justify-content:center}
+.strap span{writing-mode:vertical-rl;font-family:var(--f-mono);font-size:.56rem;letter-spacing:.22em;color:var(--accent-ink);opacity:.85;white-space:nowrap;line-height:22px}
+.clip{width:34px;height:22px;margin:-2px auto 0;border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;position:relative;opacity:.75}
+.clip::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid var(--ink)}
+.badge{position:relative;margin-top:2px;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 16px 32px rgba(30,42,39,.2)}
+.badge .band{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;padding:9px 16px}
+.badge .id{display:flex;gap:12px;align-items:center;padding:18px 16px 8px}
+.badge .mono{flex:none;width:56px;height:56px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.35rem;font-weight:700}
+.badge .nm{font-size:1.2rem}
+.badge .rl{color:var(--accent);font-size:.82rem;font-weight:500;margin-top:2px}
+.badge .tech{padding:0 16px;font-size:.78rem;color:var(--muted)}
+.badge .meta{margin:14px 16px 0;display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--rule)}
+.badge .meta div{display:block}
+.badge dt{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.badge dd{margin:2px 0 0;font-family:var(--f-mono);font-size:.78rem}
+.badge .bars{margin:14px 16px 16px;height:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}
+@keyframes swing{0%{transform:rotate(0)}18%{transform:rotate(9deg)}38%{transform:rotate(-6deg)}58%{transform:rotate(3.5deg)}78%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
+.proj,.idea{position:relative}
+.proj::before,.idea::before{content:"";position:absolute;top:8px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:4px;background:var(--paper);border:1px solid var(--rule)}
+section{padding-block:44px;border-top:1px solid var(--rule)}
+section>.wrap>h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:6px 0 24px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px}
+.about p+p{margin-top:14px}
+.about .col{max-width:62ch}
+dl.facts{margin:0;display:grid;gap:14px}
+dl.facts dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl.facts dd{margin:2px 0 0}
+
+.projects{display:grid;gap:20px}
+.proj{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
+.proj h3{font-size:1.35rem;margin:6px 0 10px}
+.proj p+p{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.tags li{font-family:var(--f-mono);font-size:.75rem;background:var(--mark);padding:2px 8px;border-radius:3px}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:16px;font-weight:500}
+.pend{color:var(--muted);font-size:.85rem}
+.viz{border-left:1px solid var(--rule);padding-left:22px;min-width:0}
+.viz .label{margin-bottom:10px;display:block}
+.bars{display:grid;gap:8px;font-family:var(--f-mono);font-size:.78rem}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.bars .track{height:12px;background:var(--mark)}
+.bars .fill{height:100%;background:var(--accent)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;margin-top:6px}
+.split span:first-child{background:var(--accent)}
+.split span:last-child{background:var(--ink);opacity:.55}
+.splitkey{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.sheets{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sheets li{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--rule);padding:3px 8px;border-bottom:2px solid var(--accent)}
+.note{font-size:.88rem;color:var(--muted);margin-top:12px}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.idea{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.idea h3{font-size:1.05rem;margin:8px 0}
+.idea p{font-size:.92rem;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.jobs{display:grid;gap:26px}
+.job{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px}
+.job .when{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.job h3{font-size:1.1rem}
+.job .org{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+.job ul{margin:0;padding-left:1.1em}
+.job li+li{margin-top:6px}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.skills h3{font-size:.95rem;margin-bottom:8px}
+.skills ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.95rem}
+.skills li{padding-bottom:4px;border-bottom:1px solid var(--rule)}
+
+.contact{display:grid;gap:12px;max-width:520px}
+.contact .line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.contact .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:6.5em}
+.contact button{font:inherit;font-size:.8rem;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:2px 10px;cursor:pointer}
+footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+
+@media (max-width:760px){
+  .hero,.about,.proj{grid-template-columns:minmax(0,1fr)}
+  .viz{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:18px}
+  .job{grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero{padding-block:24px 28px}
+  .board{height:500px}
+  .hero h1 .swap{min-height:1.2em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop,.swing{animation:none}.hero h1 .swap{transition:none}}
+</style>
+<style>
+.pg{padding-block:40px 28px}
+.pg h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.02em;margin:10px 0 14px}
+.pg .lede{max-width:62ch;color:var(--ink)}
+.back{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);text-decoration:none}
+.sec{padding-block:36px;border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(1.4rem,3.4vw,1.9rem);margin:6px 0 16px}
+.sec p+p{margin-top:12px}
+.sec .txt{max-width:64ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.box h3{font-size:1rem;margin-bottom:6px}
+.box p{color:var(--muted);font-size:.95rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{border-top:2px solid var(--ink);padding-top:10px}
+.kpi b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#00101f}
+figcaption{margin-top:10px;font-size:.9rem;color:var(--muted)}
+ol.steps{margin:0;padding-left:1.2em;display:grid;gap:10px;max-width:64ch}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:10px;max-width:64ch}
+.nav2{display:flex;gap:14px;align-items:center;padding-block:12px;flex-wrap:wrap}
+.nav2 .brand{margin-right:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav2">
+    <a class="brand" href="./">Noelia Soto</a>
+    <a class="back" href="./" data-es="← Volver al portfolio" data-en="← Back to portfolio">← Volver al portfolio</a>
+    <div class="tools" role="group" aria-label="Idioma / Language">
+      <button id="b-es" type="button" aria-pressed="true">ES</button>
+      <button id="b-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap pg">
+  <span class="label">Power BI · Python · Orange</span>
+  <h1 data-es="Pozos que se paran en Golfo San Jorge" data-en="Wells that stop in Golfo San Jorge">Pozos que se paran en Golfo San Jorge</h1>
+  <p class="lede" data-es="Análisis con datos públicos de la Secretaría de Energía (2025): en qué se diferencian los pozos de petróleo que se pararon de los que siguieron produciendo, y qué pozos parados vuelven a producir." data-en="An analysis of public data from Argentina's Energy Secretariat (2025): how oil wells that stopped differ from those that kept producing, and which stopped wells come back to production.">Análisis con datos públicos de la Secretaría de Energía (2025): en qué se diferencian los pozos de petróleo que se pararon de los que siguieron produciendo, y qué pozos parados vuelven a producir.</p>
+  <ul class="tags"><li>Power BI</li><li>DAX</li><li>Python (pandas)</li><li>Orange</li><li data-es="Datos abiertos" data-en="Open data">Datos abiertos</li></ul>
+  <div class="links"><a href="https://github.com/soto-noelia/pozos-parados-golfo-san-jorge" target="_blank" rel="noopener" data-es="Código y README en GitHub ↗" data-en="Code and README on GitHub ↗">Código y README en GitHub ↗</a></div>
+</div>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="El problema" data-en="The problem">El problema</span>
+  <h2 data-es="Qué pozos se paran y qué pasa después" data-en="Which wells stop and what happens next">Qué pozos se paran y qué pasa después</h2>
+  <div class="txt">
+    <p data-es="Viví muchos años en el sur y siempre me llamó la atención la cantidad de pozos parados. Con los datos de 2025 vi que el país terminó el año produciendo más petróleo con menos pozos, pero esa suba está en la Cuenca Neuquina. En Golfo San Jorge bajaron la producción y la cantidad de pozos que sacan petróleo, y muchos pozos se paran durante el año: algunos vuelven a producir y otros no." data-en="I lived in the south for many years and was always struck by how many wells are stopped. In the 2025 data I saw that the country ended the year producing more oil with fewer wells, but that rise is in the Neuquén basin. In Golfo San Jorge, production and the number of oil-producing wells fell, and many wells stop during the year: some come back and some do not.">Viví muchos años en el sur y siempre me llamó la atención la cantidad de pozos parados. Con los datos de 2025 vi que el país terminó el año produciendo más petróleo con menos pozos, pero esa suba está en la Cuenca Neuquina. En Golfo San Jorge bajaron la producción y la cantidad de pozos que sacan petróleo, y muchos pozos se paran durante el año: algunos vuelven a producir y otros no.</p>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="box"><h3 data-es="Pregunta" data-en="Question">Pregunta</h3><p data-es="En Golfo San Jorge, ¿en qué se diferencian los pozos que se pararon en 2025 de los que siguieron produciendo?" data-en="In Golfo San Jorge, how do the wells that stopped in 2025 differ from those that kept producing?">En Golfo San Jorge, ¿en qué se diferencian los pozos que se pararon en 2025 de los que siguieron produciendo?</p></div>
+    <div class="box"><h3 data-es="Para qué sirve" data-en="Why it matters">Para qué sirve</h3><p data-es="Las empresas deciden todo el tiempo qué pozos siguen, cuáles reparan y cuáles dejan de operar. Saber en qué se parecen los que se paran ayuda a ordenar a cuáles mirar primero." data-en="Operators constantly decide which wells to keep, which to repair and which to stop operating. Knowing what stopped wells have in common helps decide which ones to look at first.">Las empresas deciden todo el tiempo qué pozos siguen, cuáles reparan y cuáles dejan de operar. Saber en qué se parecen los que se paran ayuda a ordenar a cuáles mirar primero.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Los datos" data-en="The data">Los datos</span>
+  <h2 data-es="Producción por pozo, 2025" data-en="Production by well, 2025">Producción por pozo, 2025</h2>
+  <div class="txt">
+    <p data-es="Usé el archivo de 2025 de “Producción de petróleo y gas por pozo (Capítulo IV)”, de la Secretaría de Energía, en datos.gob.ar (licencia Creative Commons Atribución): 991.936 filas, una por pozo y mes, de 83.172 pozos." data-en="I used the 2025 file of “Oil and gas production by well (Chapter IV)” from Argentina's Energy Secretariat, on datos.gob.ar (Creative Commons Attribution license): 991,936 rows, one per well and month, covering 83,172 wells.">Usé el archivo de 2025 de “Producción de petróleo y gas por pozo (Capítulo IV)”, de la Secretaría de Energía, en datos.gob.ar (licencia Creative Commons Atribución): 991.936 filas, una por pozo y mes, de 83.172 pozos.</p>
+    <p data-es="Antes de analizar, comparé los totales de Power BI con los calculados por otro camino (Python y pandas): filas, pozos y sumas de petróleo, gas y agua coinciden." data-en="Before analyzing anything, I compared the Power BI totals with the ones computed another way (Python and pandas): rows, wells and the sums of oil, gas and water match.">Antes de analizar, comparé los totales de Power BI con los calculados por otro camino (Python y pandas): filas, pozos y sumas de petróleo, gas y agua coinciden.</p>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Cómo lo hice" data-en="How I did it">Cómo lo hice</span>
+  <h2 data-es="De la carga a la revisión" data-en="From loading to review">De la carga a la revisión</h2>
+  <ol class="steps">
+    <li data-es="Control: carga del CSV en Power Query, tipos de dato puestos a mano y verificación de totales." data-en="Check: loading the CSV in Power Query, setting data types by hand and verifying totals.">Control: carga del CSV en Power Query, tipos de dato puestos a mano y verificación de totales.</li>
+    <li data-es="Exploración: producción por mes, estados de los pozos y producción por cuenca." data-en="Exploration: production by month, well statuses and production by basin.">Exploración: producción por mes, estados de los pozos y producción por cuenca.</li>
+    <li data-es="Definiciones: qué es un pozo de petróleo, qué es “se paró” y cuánto tiene que durar una parada para ser “real” (3 meses o más)." data-en="Definitions: what counts as an oil well, what “stopped” means and how long a stop has to last to be “real” (3 months or more).">Definiciones: qué es un pozo de petróleo, qué es “se paró” y cuánto tiene que durar una parada para ser “real” (3 meses o más).</li>
+    <li data-es="Análisis: comparación entre grupos con medidas y columnas en DAX, usando el pozo típico (mediana)." data-en="Analysis: comparing groups with DAX measures and columns, using the typical well (median).">Análisis: comparación entre grupos con medidas y columnas en DAX, usando el pozo típico (mediana).</li>
+    <li data-es="Revisión: busqué el mejor argumento en contra de cada hallazgo y chequeé el más expuesto." data-en="Review: I looked for the strongest argument against each finding and tested the most exposed one.">Revisión: busqué el mejor argumento en contra de cada hallazgo y chequeé el más expuesto.</li>
+  </ol>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Parte 1 · Power BI" data-en="Part 1 · Power BI">Parte 1 · Power BI</span>
+  <h2 data-es="Qué muestra el tablero" data-en="What the dashboard shows">Qué muestra el tablero</h2>
+  <div class="kpis">
+    <div class="kpi"><b data-es="1.056" data-en="1,056">1.056</b><span data-es="pozos con parada real en 2025" data-en="wells with a real stop in 2025">pozos con parada real en 2025</span></div>
+    <div class="kpi"><b data-es="8,3% · 2,3%" data-en="8.3% · 2.3%">8,3% · 2,3%</b><span data-es="de los pozos · del petróleo" data-en="of the wells · of the oil">de los pozos · del petróleo</span></div>
+    <div class="kpi"><b data-es="39,5%" data-en="39.5%">39,5%</b><span data-es="volvió a producir antes de fin de año" data-en="came back before year end">volvió a producir antes de fin de año</span></div>
+  </div>
+  <div class="figs">
+    <figure><img src="img/pozos-dashboard.png" alt="Tablero en Power BI: título, tres tarjetas, gráficos de agua y de petróleo del pozo típico, duración de las paradas y estado en diciembre" style="background:#fff" onerror="this.parentNode.style.display='none'"><figcaption data-es="Tablero de la parte 1, hecho en Power BI." data-en="Part 1 dashboard, built in Power BI.">Tablero de la parte 1, hecho en Power BI.</figcaption></figure>
+  </div>
+  <ul class="plain" style="margin-top:24px">
+    <li data-es="Producían menos: el pozo típico con parada real sacaba 20,7 m³ de petróleo por mes, contra 44,9 m³ del que siguió produciendo." data-en="They produced less: the typical well with a real stop made 20.7 m³ of oil per month, versus 44.9 m³ for one that kept producing.">Producían menos: el pozo típico con parada real sacaba 20,7 m³ de petróleo por mes, contra 44,9 m³ del que siguió produciendo.</li>
+    <li data-es="Sacaban más agua: 24,2 m³ de agua por cada m³ de petróleo, contra 11,7. Los pozos con paradas cortas quedan en el medio." data-en="They brought up more water: 24.2 m³ of water per m³ of oil, versus 11.7. Wells with short stops fall in between.">Sacaban más agua: 24,2 m³ de agua por cada m³ de petróleo, contra 11,7. Los pozos con paradas cortas quedan en el medio.</li>
+    <li data-es="Pesan poco en la producción: son el 8,3% de los pozos comparados y aportaron el 2,3% del petróleo." data-en="They weigh little in production: 8.3% of the wells compared, 2.3% of the oil.">Pesan poco en la producción: son el 8,3% de los pozos comparados y aportaron el 2,3% del petróleo.</li>
+    <li data-es="Muchas paradas no son definitivas: el 39,5% de los pozos con parada real volvió a producir antes de fin de año." data-en="Many stops are not permanent: 39.5% of the wells with a real stop came back before the end of the year.">Muchas paradas no son definitivas: el 39,5% de los pozos con parada real volvió a producir antes de fin de año.</li>
+    <li data-es="El tipo de recurso no diferencia nada: en esta cuenca casi todos los pozos de petróleo son convencionales." data-en="Resource type tells nothing apart: in this basin almost all oil wells are conventional.">El tipo de recurso no diferencia nada: en esta cuenca casi todos los pozos de petróleo son convencionales.</li>
+  </ul>
+  <p class="note" data-es="Todo esto son asociaciones, no causas: los datos no dicen por qué se para un pozo. La diferencia de agua se mantiene incluso sin los pozos parados por alta relación agua/petróleo (24,2 contra 11,7)." data-en="All of this is association, not causation: the data does not say why a well stops. The water gap holds even without the wells stopped for a high water/oil ratio (24.2 vs 11.7).">Todo esto son asociaciones, no causas: los datos no dicen por qué se para un pozo. La diferencia de agua se mantiene incluso sin los pozos parados por alta relación agua/petróleo (24,2 contra 11,7).</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Parte 2 · Python y Orange" data-en="Part 2 · Python and Orange">Parte 2 · Python y Orange</span>
+  <h2 data-es="¿Qué pozos parados vuelven a producir?" data-en="Which stopped wells come back?">¿Qué pozos parados vuelven a producir?</h2>
+  <div class="txt">
+    <p data-es="Tomé los 559 pozos con parada real que seguían parados en diciembre de 2025 y, con los datos de 2026 (enero a octubre), marqué cuáles volvieron a producir. Armé en pandas una tabla con una fila por pozo y comparé modelos en Orange con validación cruzada." data-en="I took the 559 wells with a real stop that were still stopped in December 2025 and, using 2026 data (January to October), flagged which ones came back to production. I built a one-row-per-well table in pandas and compared models in Orange with cross-validation.">Tomé los 559 pozos con parada real que seguían parados en diciembre de 2025 y, con los datos de 2026 (enero a octubre), marqué cuáles volvieron a producir. Armé en pandas una tabla con una fila por pozo y comparé modelos en Orange con validación cruzada.</p>
+  </div>
+  <ul class="plain" style="margin-top:16px">
+    <li data-es="Casi la mitad volvió: 243 de 559 (43,5%)." data-en="Almost half came back: 243 of 559 (43.5%).">Casi la mitad volvió: 243 de 559 (43,5%).</li>
+    <li data-es="Un modelo le gana a la regla simple: “el que está parado sigue parado” acierta el 56,5%; una regresión logística sin la empresa acierta el 67,8%." data-en="A model beats the simple rule: “a stopped well stays stopped” is right 56.5% of the time; a logistic regression without the operator is right 67.8% of the time.">Un modelo le gana a la regla simple: “el que está parado sigue parado” acierta el 56,5%; una regresión logística sin la empresa acierta el 67,8%.</li>
+    <li data-es="Elegí el modelo sin la empresa para que no dependa de la política de cada operadora: con la empresa sube a 70,5%." data-en="I chose the model without the operator so it does not depend on each company's policy: with it, accuracy rises to 70.5%.">Elegí el modelo sin la empresa para que no dependa de la política de cada operadora: con la empresa sube a 70,5%.</li>
+    <li data-es="Los pozos “en espera de reparación” casi nunca vuelven (1 de 30). Los datos no dicen por qué." data-en="Wells “awaiting repair” almost never come back (1 of 30). The data does not say why.">Los pozos “en espera de reparación” casi nunca vuelven (1 de 30). Los datos no dicen por qué.</li>
+  </ul>
+  <p class="note" data-es="Son pocos pozos (559): las diferencias chicas entre modelos pueden ser casualidad. 2026 llega hasta octubre, así que un pozo que volvió en noviembre cuenta como “no volvió”." data-en="It is a small sample (559 wells): small differences between models may be chance. 2026 runs through October, so a well that came back in November counts as “did not come back”.">Son pocos pozos (559): las diferencias chicas entre modelos pueden ser casualidad. 2026 llega hasta octubre, así que un pozo que volvió en noviembre cuenta como “no volvió”.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Límites y uso de IA" data-en="Limits and use of AI">Límites y uso de IA</span>
+  <h2 data-es="Lo que este análisis no puede decir" data-en="What this analysis cannot say">Lo que este análisis no puede decir</h2>
+  <ul class="plain">
+    <li data-es="No hay costos ni precios: no se puede decir qué pozos conviene reparar o abandonar." data-en="There are no costs or prices: it cannot say which wells are worth repairing or abandoning.">No hay costos ni precios: no se puede decir qué pozos conviene reparar o abandonar.</li>
+    <li data-es="Es un solo año y una sola cuenca, y los estados los declara cada empresa." data-en="It covers one year and one basin, and each company declares its own well statuses.">Es un solo año y una sola cuenca, y los estados los declara cada empresa.</li>
+    <li data-es="Falta la edad del pozo, que probablemente explique parte de las diferencias." data-en="Well age is missing and probably explains part of the differences.">Falta la edad del pozo, que probablemente explique parte de las diferencias.</li>
+  </ul>
+  <div class="txt" style="margin-top:18px"><p data-es="Usé Claude como revisor: le pedía que buscara errores, que verificara mis números por otro camino y que me diera el mejor argumento en contra de cada conclusión. El análisis y las decisiones son mías." data-en="I used Claude as a reviewer: I asked it to look for errors, to check my numbers another way and to give me the strongest argument against each conclusion. The analysis and the decisions are mine.">Usé Claude como revisor: le pedía que buscara errores, que verificara mis números por otro camino y que me diera el mejor argumento en contra de cada conclusión. El análisis y las decisiones son mías.</p></div>
+  <div class="cta"><a class="btn main" href="./" data-es="Volver al portfolio" data-en="Back to portfolio">Volver al portfolio</a><a class="btn alt" href="https://github.com/soto-noelia/pozos-parados-golfo-san-jorge" target="_blank" rel="noopener" data-es="Ver el código" data-en="See the code">Ver el código</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">Noelia Soto · Córdoba, Argentina · 2026</div></footer>
+<script>
+(function(){
+  var els=document.querySelectorAll('[data-es]');
+  function setLang(l){
+    els.forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
+    document.documentElement.lang=l;
+    document.getElementById('b-es').setAttribute('aria-pressed',l==='es');
+    document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+    try{localStorage.setItem('lang',l)}catch(e){}
+  }
+  document.getElementById('b-es').onclick=function(){setLang('es')};
+  document.getElementById('b-en').onclick=function(){setLang('en')};
+  var saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+  if(!saved){var nl=(navigator.languages&&navigator.languages[0])||navigator.language||'es';saved=String(nl).toLowerCase().indexOf('es')===0?'es':'en'}
+  if(saved==='en')setLang('en');
+})();
+</script>
+</body>
+</html>
