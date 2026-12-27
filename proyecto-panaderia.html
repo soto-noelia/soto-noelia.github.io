@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2F5249">
+<title>Cuánto vender, cuánto producir · Noelia Soto</title>
+<meta name="description" content="Proyecto de Noelia Soto en Power BI y Python con las ventas de una panadería francesa: cómo cambia la venta según el día, el mes y los feriados, y cuánto preparar de cada producto.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: libro contable. Columna única de lectura, líneas de renglón, cifras en mono. */
+:root{
+  --paper:#F5F1EB; --card:#FAF7F2; --ink:#1E2A27; --muted:#55615E; --rule:#DDD6CB;
+  --accent:#2F5249; --accent-ink:#F5F1EB; --mark:#E4E9E4; --rose:#E8B4B0;
+  --f-display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1A2421; --card:#22302C; --ink:#F5F1EB; --muted:#A9B5AF; --rule:#33433E;
+  --accent:#9DB4A4; --accent-ink:#1E2A27; --mark:#2B3A35; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1A2421; --card:#22302C; --ink:#F5F1EB; --muted:#A9B5AF; --rule:#33433E;
+  --accent:#9DB4A4; --accent-ink:#1E2A27; --mark:#2B3A35; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+a:hover{text-decoration-color:var(--rose);text-decoration-thickness:2px;text-underline-offset:3px}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:hover{color:var(--accent)}
+.tools{display:flex;gap:8px}
+.tools button{font:inherit;font-family:var(--f-mono);font-size:.78rem;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:4px 10px;cursor:pointer;border-radius:4px}
+.tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-.02em;margin-block:10px 16px}
+.hero h1 .pre{display:block}
+.hero h1 .swap{display:block;color:var(--accent);min-height:1.2em;transition:opacity .35s,transform .35s}
+.hero h1 .swap.out{opacity:0;transform:translateY(8px)}
+.hero .role-old{font-family:var(--f-display);font-size:1.25rem;color:var(--accent);font-weight:500}
+.hero .lead{margin-top:18px;max-width:52ch;color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:10px 18px;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+.btn.alt{color:var(--accent);background:transparent}
+
+.ledger{background:var(--card);border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-size:.82rem}
+.ledger .head{padding:10px 14px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.ledger .row{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule)}
+.ledger .row:last-child{border-bottom:0}
+.ledger .yr{color:var(--muted)}
+.ledger .row.now{background:var(--mark)}
+
+
+.aside{display:grid;gap:28px;min-width:0;align-content:start}
+.copy{position:relative;z-index:2;padding-block:24px}
+.board{position:relative;height:560px;cursor:pointer;min-width:0}
+.board .bg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--f-display);font-weight:700;font-size:clamp(2.2rem,5.2vw,4.4rem);line-height:.92;text-transform:uppercase;color:var(--mark);letter-spacing:-.03em;user-select:none;overflow:hidden}
+.drop{position:absolute;left:50%;top:0;width:250px;margin-left:-125px;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.swing{transform-origin:50% 0;animation:swing 3.4s ease-out .75s both}
+.strap{width:22px;height:200px;margin:0 auto;background:var(--accent);overflow:hidden;display:flex;justify-content:center}
+.strap span{writing-mode:vertical-rl;font-family:var(--f-mono);font-size:.56rem;letter-spacing:.22em;color:var(--accent-ink);opacity:.85;white-space:nowrap;line-height:22px}
+.clip{width:34px;height:22px;margin:-2px auto 0;border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;position:relative;opacity:.75}
+.clip::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid var(--ink)}
+.badge{position:relative;margin-top:2px;background:var(--card);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 16px 32px rgba(30,42,39,.2)}
+.badge .band{display:flex;justify-content:space-between;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;padding:9px 16px}
+.badge .id{display:flex;gap:12px;align-items:center;padding:18px 16px 8px}
+.badge .mono{flex:none;width:56px;height:56px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.35rem;font-weight:700}
+.badge .nm{font-size:1.2rem}
+.badge .rl{color:var(--accent);font-size:.82rem;font-weight:500;margin-top:2px}
+.badge .tech{padding:0 16px;font-size:.78rem;color:var(--muted)}
+.badge .meta{margin:14px 16px 0;display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--rule)}
+.badge .meta div{display:block}
+.badge dt{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.badge dd{margin:2px 0 0;font-family:var(--f-mono);font-size:.78rem}
+.badge .bars{margin:14px 16px 16px;height:24px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:translateY(0)}}
+@keyframes swing{0%{transform:rotate(0)}18%{transform:rotate(9deg)}38%{transform:rotate(-6deg)}58%{transform:rotate(3.5deg)}78%{transform:rotate(-1.6deg)}100%{transform:rotate(0)}}
+.proj,.idea{position:relative}
+.proj::before,.idea::before{content:"";position:absolute;top:8px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:4px;background:var(--paper);border:1px solid var(--rule)}
+section{padding-block:44px;border-top:1px solid var(--rule)}
+section>.wrap>h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:6px 0 24px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px}
+.about p+p{margin-top:14px}
+.about .col{max-width:62ch}
+dl.facts{margin:0;display:grid;gap:14px}
+dl.facts dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl.facts dd{margin:2px 0 0}
+
+.projects{display:grid;gap:20px}
+.proj{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
+.proj h3{font-size:1.35rem;margin:6px 0 10px}
+.proj p+p{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.tags li{font-family:var(--f-mono);font-size:.75rem;background:var(--mark);padding:2px 8px;border-radius:3px}
+.links{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:16px;font-weight:500}
+.pend{color:var(--muted);font-size:.85rem}
+.viz{border-left:1px solid var(--rule);padding-left:22px;min-width:0}
+.viz .label{margin-bottom:10px;display:block}
+.bars{display:grid;gap:8px;font-family:var(--f-mono);font-size:.78rem}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center}
+.bars .track{height:12px;background:var(--mark)}
+.bars .fill{height:100%;background:var(--accent)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:14px;margin-top:6px}
+.split span:first-child{background:var(--accent)}
+.split span:last-child{background:var(--ink);opacity:.55}
+.splitkey{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.sheets{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sheets li{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--rule);padding:3px 8px;border-bottom:2px solid var(--accent)}
+.note{font-size:.88rem;color:var(--muted);margin-top:12px}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.idea{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.idea h3{font-size:1.05rem;margin:8px 0}
+.idea p{font-size:.92rem;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.jobs{display:grid;gap:26px}
+.job{display:grid;grid-template-columns:9em minmax(0,1fr);gap:20px}
+.job .when{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.job h3{font-size:1.1rem}
+.job .org{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+.job ul{margin:0;padding-left:1.1em}
+.job li+li{margin-top:6px}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.skills h3{font-size:.95rem;margin-bottom:8px}
+.skills ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.95rem}
+.skills li{padding-bottom:4px;border-bottom:1px solid var(--rule)}
+
+.contact{display:grid;gap:12px;max-width:520px}
+.contact .line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.contact .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:6.5em}
+.contact button{font:inherit;font-size:.8rem;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:2px 10px;cursor:pointer}
+footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+
+@media (max-width:760px){
+  .hero,.about,.proj{grid-template-columns:minmax(0,1fr)}
+  .viz{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:18px}
+  .job{grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero{padding-block:24px 28px}
+  .board{height:500px}
+  .hero h1 .swap{min-height:1.2em}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop,.swing{animation:none}.hero h1 .swap{transition:none}}
+</style>
+<style>
+.pg{padding-block:40px 28px}
+.pg h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.02em;margin:10px 0 14px}
+.pg .lede{max-width:62ch;color:var(--ink)}
+.back{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);text-decoration:none}
+.sec{padding-block:36px;border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(1.4rem,3.4vw,1.9rem);margin:6px 0 16px}
+.sec p+p{margin-top:12px}
+.sec .txt{max-width:64ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.box h3{font-size:1rem;margin-bottom:6px}
+.box p{color:var(--muted);font-size:.95rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{border-top:2px solid var(--ink);padding-top:10px}
+.kpi b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#00101f}
+figcaption{margin-top:10px;font-size:.9rem;color:var(--muted)}
+ol.steps{margin:0;padding-left:1.2em;display:grid;gap:10px;max-width:64ch}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:10px;max-width:64ch}
+.nav2{display:flex;gap:14px;align-items:center;padding-block:12px;flex-wrap:wrap}
+.nav2 .brand{margin-right:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav2">
+    <a class="brand" href="./">Noelia Soto</a>
+    <a class="back" href="./" data-es="← Volver al portfolio" data-en="← Back to portfolio">← Volver al portfolio</a>
+    <div class="tools" role="group" aria-label="Idioma / Language">
+      <button id="b-es" type="button" aria-pressed="true">ES</button>
+      <button id="b-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap pg">
+  <span class="label">Power BI · DAX · Python</span>
+  <h1 data-es="Cuánto vender, cuánto producir" data-en="How much to sell, how much to bake">Cuánto vender, cuánto producir</h1>
+  <p class="lede" data-es="Análisis de las ventas de una panadería francesa (2021–2022): cómo cambia la venta de los productos principales según el día de la semana, la época del año y los feriados, y cuánto convendría preparar de cada uno." data-en="An analysis of a French bakery's sales (2021–2022): how sales of the main products change by day of the week, season and public holidays, and how much of each one to bake.">Análisis de las ventas de una panadería francesa (2021–2022): cómo cambia la venta de los productos principales según el día de la semana, la época del año y los feriados, y cuánto convendría preparar de cada uno.</p>
+  <ul class="tags"><li>Power BI</li><li>DAX</li><li>Power Query</li><li>Python (pandas)</li><li>Excel</li></ul>
+  <div class="links"><a href="https://github.com/soto-noelia/panaderia-ventas-produccion" target="_blank" rel="noopener" data-es="Código y README en GitHub ↗" data-en="Code and README on GitHub ↗">Código y README en GitHub ↗</a></div>
+</div>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="El problema" data-en="The problem">El problema</span>
+  <h2 data-es="Producir de más o de menos" data-en="Baking too much or too little">Producir de más o de menos</h2>
+  <div class="txt">
+    <p data-es="En una panadería, producir de más es tirar mercadería y producir de menos es perder ventas. La cantidad que conviene hornear no es la misma un martes de enero que un domingo de agosto, ni para todos los productos. Armé este proyecto pensando en un puesto de análisis de datos, BI y automatización en una panadería." data-en="In a bakery, baking too much means throwing food away and baking too little means losing sales. The right amount is not the same on a Tuesday in January as on a Sunday in August, nor for every product. I built this project with a data, BI and automation role at a bakery in mind.">En una panadería, producir de más es tirar mercadería y producir de menos es perder ventas. La cantidad que conviene hornear no es la misma un martes de enero que un domingo de agosto, ni para todos los productos. Armé este proyecto pensando en un puesto de análisis de datos, BI y automatización en una panadería.</p>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="box"><h3 data-es="Pregunta" data-en="Question">Pregunta</h3><p data-es="¿Cómo cambia la venta de los productos principales según el día de la semana, la época del año y los feriados, y cuánto convendría producir de cada uno?" data-en="How do sales of the main products change by day of the week, season and public holidays, and how much of each one should be baked?">¿Cómo cambia la venta de los productos principales según el día de la semana, la época del año y los feriados, y cuánto convendría producir de cada uno?</p></div>
+    <div class="box"><h3 data-es="Para qué sirve" data-en="Why it matters">Para qué sirve</h3><p data-es="Pasar de los tickets de venta a un tablero y a un plan semanal que digan cuánto preparar, qué día y para qué hora." data-en="Going from sales tickets to a dashboard and a weekly plan that say how much to bake, on which day and for what time.">Pasar de los tickets de venta a un tablero y a un plan semanal que digan cuánto preparar, qué día y para qué hora.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Los datos" data-en="The data">Los datos</span>
+  <h2 data-es="234.005 ventas de una panadería" data-en="234,005 sales from a bakery">234.005 ventas de una panadería</h2>
+  <div class="txt">
+    <p data-es="Usé <em>French Bakery Daily Sales</em>, de Matthieu Gimbert, en Kaggle: una fila por producto y ticket, del 2 de enero de 2021 al 30 de septiembre de 2022 (234.005 filas y 136.451 tickets). Para los feriados usé el archivo oficial de data.gouv.fr. Los datos de ventas no se publican en el repositorio por su licencia." data-en="I used <em>French Bakery Daily Sales</em> by Matthieu Gimbert on Kaggle: one row per product and ticket, from January 2, 2021 to September 30, 2022 (234,005 rows and 136,451 tickets). For public holidays I used the official file from data.gouv.fr. The sales data is not published in the repository because of its license.">Usé <em>French Bakery Daily Sales</em>, de Matthieu Gimbert, en Kaggle: una fila por producto y ticket, del 2 de enero de 2021 al 30 de septiembre de 2022 (234.005 filas y 136.451 tickets). Para los feriados usé el archivo oficial de data.gouv.fr. Los datos de ventas no se publican en el repositorio por su licencia.</p>
+    <p data-es="Antes de analizar, comparé las filas y los tickets de Power BI con los que informa Kaggle, y clasifiqué los registros (productos, servicio de corte, códigos genéricos e inválidos) en lugar de borrarlos." data-en="Before analyzing, I compared the rows and tickets in Power BI with the figures reported on Kaggle, and I classified the records (products, slicing service, generic and invalid codes) instead of deleting them.">Antes de analizar, comparé las filas y los tickets de Power BI con los que informa Kaggle, y clasifiqué los registros (productos, servicio de corte, códigos genéricos e inválidos) en lugar de borrarlos.</p>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Cómo lo hice" data-en="How I did it">Cómo lo hice</span>
+  <h2 data-es="Del análisis a la automatización" data-en="From analysis to automation">Del análisis a la automatización</h2>
+  <ol class="steps">
+    <li data-es="Control y limpieza en Power Query: tipos de dato puestos a mano y clasificación de los registros." data-en="Checks and cleaning in Power Query: data types set by hand and record classification.">Control y limpieza en Power Query: tipos de dato puestos a mano y clasificación de los registros.</li>
+    <li data-es="Análisis con medidas en DAX: venta por día de la semana, mes, feriado y hora, siempre como promedio por día abierto." data-en="Analysis with DAX measures: sales by day of the week, month, holiday and hour, always as an average per open day.">Análisis con medidas en DAX: venta por día de la semana, mes, feriado y hora, siempre como promedio por día abierto.</li>
+    <li data-es="Tablero de 3 páginas, una para cada uso: resumen de ventas, plan de producción y desempeño de productos." data-en="A 3-page dashboard, one page per use: sales overview, production plan and product performance.">Tablero de 3 páginas, una para cada uso: resumen de ventas, plan de producción y desempeño de productos.</li>
+    <li data-es="Carga automática: partí los datos en archivos mensuales con Python y conecté Power BI a la carpeta. Un mes nuevo se suma con solo actualizar." data-en="Automatic loading: I split the data into monthly files with Python and connected Power BI to the folder. A new month is added just by refreshing.">Carga automática: partí los datos en archivos mensuales con Python y conecté Power BI a la carpeta. Un mes nuevo se suma con solo actualizar.</li>
+    <li data-es="Plan semanal en Excel generado con Python, con la misma regla que el tablero." data-en="A weekly plan in Excel generated with Python, using the same rule as the dashboard.">Plan semanal en Excel generado con Python, con la misma regla que el tablero.</li>
+    <li data-es="Revisión: busqué el mejor argumento en contra de cada hallazgo y verifiqué los números por otro camino." data-en="Review: I looked for the strongest argument against each finding and checked the numbers another way.">Revisión: busqué el mejor argumento en contra de cada hallazgo y verifiqué los números por otro camino.</li>
+  </ol>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Power BI" data-en="Power BI">Power BI</span>
+  <h2 data-es="Qué muestra el tablero" data-en="What the dashboard shows">Qué muestra el tablero</h2>
+  <div class="kpis">
+    <div class="kpi"><b>+53%</b><span data-es="vende el domingo frente a un día promedio" data-en="more sales on Sunday than on an average day">vende el domingo frente a un día promedio</span></div>
+    <div class="kpi"><b data-es="×2" data-en="×2">×2</b><span data-es="julio y agosto frente a un mes normal" data-en="July and August versus a normal month">julio y agosto frente a un mes normal</span></div>
+    <div class="kpi"><b>35%</b><span data-es="de las unidades es una sola baguette" data-en="of the units is a single baguette">de las unidades es una sola baguette</span></div>
+  </div>
+  <div class="figs">
+    <figure><img src="img/panaderia-resumen.png" alt="Página Resumen de ventas: tarjetas de ingresos, unidades, tickets y ticket promedio, unidades por día según el mes y venta según el día de la semana" style="background:#fff" onerror="this.parentNode.style.display='none'"><figcaption data-es="Resumen de ventas." data-en="Sales overview.">Resumen de ventas.</figcaption></figure>
+    <figure><img src="img/panaderia-produccion.png" alt="Página Plan de producción: unidades por día de cada producto según el día de la semana y porcentaje de la venta del día por franja horaria" style="background:#fff" onerror="this.parentNode.style.display='none'"><figcaption data-es="Plan de producción por día y horario." data-en="Production plan by day and time.">Plan de producción por día y horario.</figcaption></figure>
+  </div>
+  <ul class="plain" style="margin-top:24px">
+    <li data-es="El domingo es el día fuerte y el martes el más flojo. Las facturas duplican su venta el domingo; los panes suben menos y el formule sandwich es el único que cae." data-en="Sunday is the strongest day and Tuesday the weakest. Pastries double their sales on Sunday; breads rise less and the formule sandwich is the only one that drops.">El domingo es el día fuerte y el martes el más flojo. Las facturas duplican su venta el domingo; los panes suben menos y el formule sandwich es el único que cae.</li>
+    <li data-es="Julio y agosto venden más del doble que un mes normal, en los dos años." data-en="July and August sell more than twice a normal month, in both years.">Julio y agosto venden más del doble que un mes normal, en los dos años.</li>
+    <li data-es="Los feriados que caen de lunes a viernes venden como un domingo o más; los de fin de semana no suman venta." data-en="Holidays that fall on a weekday sell like a Sunday or more; weekend holidays add no sales.">Los feriados que caen de lunes a viernes venden como un domingo o más; los de fin de semana no suman venta.</li>
+    <li data-es="Cada producto tiene su horario: las facturas se venden sobre todo temprano y el sandwich al mediodía. Entre las 14 y las 15 casi no hay ventas." data-en="Each product has its own time: pastries sell mostly early and the sandwich at noon. There are almost no sales between 2 and 3 pm.">Cada producto tiene su horario: las facturas se venden sobre todo temprano y el sandwich al mediodía. Entre las 14 y las 15 casi no hay ventas.</li>
+    <li data-es="Unidades e ingresos no cuentan la misma historia: el formule sandwich es 8.º en unidades pero 2.º en ingresos." data-en="Units and revenue tell different stories: the formule sandwich is 8th in units but 2nd in revenue.">Unidades e ingresos no cuentan la misma historia: el formule sandwich es 8.º en unidades pero 2.º en ingresos.</li>
+  </ul>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Python y Excel" data-en="Python and Excel">Python y Excel</span>
+  <h2 data-es="Un plan semanal listo para imprimir" data-en="A weekly plan ready to print">Un plan semanal listo para imprimir</h2>
+  <div class="txt">
+    <p data-es="Un script en Python lee las ventas y arma un Excel para la semana siguiente con 3 hojas: el plan de producción por día, redondeado hacia arriba y configurado para imprimir; un registro para anotar al cierre cuánto se preparó, cuánto sobró y si se agotó; y un resumen semanal que se calcula solo. Comparé el resultado con la matriz del tablero y los números coinciden." data-en="A Python script reads the sales and builds an Excel file for the following week with 3 sheets: the daily production plan, rounded up and set up for printing; a log to note at closing how much was baked, how much was left and whether it sold out; and a weekly summary that calculates itself. I compared the result with the dashboard matrix and the numbers match.">Un script en Python lee las ventas y arma un Excel para la semana siguiente con 3 hojas: el plan de producción por día, redondeado hacia arriba y configurado para imprimir; un registro para anotar al cierre cuánto se preparó, cuánto sobró y si se agotó; y un resumen semanal que se calcula solo. Comparé el resultado con la matriz del tablero y los números coinciden.</p>
+  </div>
+  <div class="figs">
+    <figure><img src="img/panaderia-plan-semanal.png" alt="Hoja Plan del Excel: unidades a preparar de los 10 productos principales del 1 al 7 de octubre de 2022, con el día más fuerte resaltado" style="background:#fff" onerror="this.parentNode.style.display='none'"><figcaption data-es="Hoja Plan, tal como sale impresa." data-en="Plan sheet, as it prints.">Hoja Plan, tal como sale impresa.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="label" data-es="Límites y uso de IA" data-en="Limits and use of AI">Límites y uso de IA</span>
+  <h2 data-es="Lo que este análisis no puede decir" data-en="What this analysis cannot say">Lo que este análisis no puede decir</h2>
+  <ul class="plain">
+    <li data-es="Venta no es demanda: si un producto se agotó, esa venta perdida no aparece en los datos. Por eso el plan suma un registro de sobrantes y faltantes." data-en="Sales are not demand: if a product sold out, the lost sale does not appear in the data. That is why the plan includes a log of leftovers and sellouts.">Venta no es demanda: si un producto se agotó, esa venta perdida no aparece en los datos. Por eso el plan suma un registro de sobrantes y faltantes.</li>
+    <li data-es="No se sabe en qué ciudad está la panadería: el pico de julio y agosto encaja con una zona turística, pero no se puede confirmar." data-en="The bakery's city is unknown: the July–August peak fits a tourist area, but it cannot be confirmed.">No se sabe en qué ciudad está la panadería: el pico de julio y agosto encaja con una zona turística, pero no se puede confirmar.</li>
+    <li data-es="Solo hay 17 feriados con ventas y algunos meses aparecen una sola vez: son tendencias, no conclusiones firmes." data-en="There are only 17 holidays with sales and some months appear only once: these are trends, not firm conclusions.">Solo hay 17 feriados con ventas y algunos meses aparecen una sola vez: son tendencias, no conclusiones firmes.</li>
+  </ul>
+  <div class="txt" style="margin-top:18px"><p data-es="Usé Claude como revisor: le pedía que buscara errores, que verificara mis números por otro camino y que me diera el mejor argumento en contra de cada conclusión. También lo usé para tareas repetitivas del armado del tablero. El análisis y las decisiones son mías." data-en="I used Claude as a reviewer: I asked it to look for errors, to check my numbers another way and to give me the strongest argument against each conclusion. I also used it for repetitive dashboard-building tasks. The analysis and the decisions are mine.">Usé Claude como revisor: le pedía que buscara errores, que verificara mis números por otro camino y que me diera el mejor argumento en contra de cada conclusión. También lo usé para tareas repetitivas del armado del tablero. El análisis y las decisiones son mías.</p></div>
+  <div class="cta"><a class="btn main" href="./" data-es="Volver al portfolio" data-en="Back to portfolio">Volver al portfolio</a><a class="btn alt" href="https://github.com/soto-noelia/panaderia-ventas-produccion" target="_blank" rel="noopener" data-es="Ver el código" data-en="See the code">Ver el código</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">Noelia Soto · Córdoba, Argentina · 2026</div></footer>
+<script>
+(function(){
+  var els=document.querySelectorAll('[data-es]');
+  function setLang(l){
+    els.forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
+    document.documentElement.lang=l;
+    document.getElementById('b-es').setAttribute('aria-pressed',l==='es');
+    document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+    try{localStorage.setItem('lang',l)}catch(e){}
+  }
+  document.getElementById('b-es').onclick=function(){setLang('es')};
+  document.getElementById('b-en').onclick=function(){setLang('en')};
+  var saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+  if(!saved){var nl=(navigator.languages&&navigator.languages[0])||navigator.language||'es';saved=String(nl).toLowerCase().indexOf('es')===0?'es':'en'}
+  if(saved==='en')setLang('en');
+})();
+</script>
+</body>
+</html>

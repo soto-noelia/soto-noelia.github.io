@@ -111,6 +111,11 @@ dl.facts dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text
 dl.facts dd{margin:2px 0 0}
 
 .projects{display:grid;gap:20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.filters button{font:inherit;font-family:var(--f-mono);font-size:.78rem;background:transparent;color:var(--ink);border:1px solid var(--rule);padding:6px 12px;cursor:pointer;border-radius:4px}
+.filters button:hover{border-color:var(--accent)}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.proj[hidden]{display:none}
 .proj{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px}
 .proj h3{font-size:1.35rem;margin:6px 0 10px}
 .proj p+p{margin-top:10px}
@@ -301,9 +306,37 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
   <div class="wrap">
     <span class="label" data-es="Proyectos" data-en="Projects">Proyectos</span>
     <h2 data-es="Trabajos con datos" data-en="Work with data">Trabajos con datos</h2>
-    <div class="projects">
+    <div class="filters" role="group" aria-label="Filtrar proyectos / Filter projects">
+      <button type="button" data-f="todos" aria-pressed="true" data-es="Todos" data-en="All">Todos</button>
+      <button type="button" data-f="analisis" aria-pressed="false" data-es="Análisis y tableros" data-en="Analysis and dashboards">Análisis y tableros</button>
+      <button type="button" data-f="automatizacion" aria-pressed="false" data-es="Automatización" data-en="Automation">Automatización</button>
+      <button type="button" data-f="qa" aria-pressed="false">QA</button>
+    </div>
+    <div class="projects" id="lista-proyectos">
 
-      <article class="proj">
+      <article class="proj" data-cat="analisis automatizacion">
+        <div>
+          <span class="label">Power BI · Python · Excel</span>
+          <h3 data-es="Cuánto vender, cuánto producir" data-en="How much to sell, how much to bake">Cuánto vender, cuánto producir</h3>
+          <p data-es="Análisis de las ventas de una panadería francesa (2021–2022): cómo cambia la venta según el día, el mes y los feriados, y cuánto preparar de cada producto. Tablero de 3 páginas en Power BI, carga mensual automática y un plan semanal en Excel generado con Python."
+             data-en="An analysis of a French bakery's sales (2021–2022): how sales change by day, month and public holidays, and how much of each product to bake. A 3-page Power BI dashboard, automatic monthly loading and a weekly Excel plan generated with Python.">Análisis de las ventas de una panadería francesa (2021–2022): cómo cambia la venta según el día, el mes y los feriados, y cuánto preparar de cada producto. Tablero de 3 páginas en Power BI, carga mensual automática y un plan semanal en Excel generado con Python.</p>
+          <p data-es="Describe lo que se vendió, no lo que se pidió: si un producto se agotó, esa venta no aparece."
+             data-en="It describes what was sold, not what was demanded: if a product sold out, that sale does not appear.">Describe lo que se vendió, no lo que se pidió: si un producto se agotó, esa venta no aparece.</p>
+          <ul class="tags"><li>Power BI</li><li>DAX</li><li>Power Query</li><li>pandas</li><li>Excel</li></ul>
+          <div class="links"><a href="proyecto-panaderia.html" data-es="Ver proyecto →" data-en="View project →">Ver proyecto →</a><a href="https://github.com/soto-noelia/panaderia-ventas-produccion" target="_blank" rel="noopener" data-es="Código en GitHub ↗" data-en="Code on GitHub ↗">Código en GitHub ↗</a></div>
+        </div>
+        <div class="viz">
+          <span class="label" data-es="Venta según el día · 1,00 = día promedio" data-en="Sales by day · 1.00 = average day">Venta según el día · 1,00 = día promedio</span>
+          <div class="bars" role="img" aria-label="Martes 0,80; sábado 1,14; domingo 1,53 veces un día promedio">
+            <div class="b"><span data-es="Martes" data-en="Tuesday">Martes</span><span class="track"><span class="fill" style="display:block;width:52.3%"></span></span><span class="n" data-es="0,80" data-en="0.80">0,80</span></div>
+            <div class="b"><span data-es="Sábado" data-en="Saturday">Sábado</span><span class="track"><span class="fill" style="display:block;width:74.5%"></span></span><span class="n" data-es="1,14" data-en="1.14">1,14</span></div>
+            <div class="b"><span data-es="Domingo" data-en="Sunday">Domingo</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="n" data-es="1,53" data-en="1.53">1,53</span></div>
+          </div>
+          <p class="note" data-es="El domingo se vende un 53% más que un día promedio; el martes es el más flojo." data-en="Sunday sells 53% more than an average day; Tuesday is the weakest.">El domingo se vende un 53% más que un día promedio; el martes es el más flojo.</p>
+        </div>
+      </article>
+
+      <article class="proj" data-cat="analisis">
         <div>
           <span class="label" data-es="Power BI · Python · Orange" data-en="Power BI · Python · Orange">Power BI · Python · Orange</span>
           <h3 data-es="Pozos que se paran en Golfo San Jorge" data-en="Wells that stop in Golfo San Jorge">Pozos que se paran en Golfo San Jorge</h3>
@@ -325,7 +358,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
         </div>
       </article>
 
-      <article class="proj">
+      <article class="proj" data-cat="analisis">
         <div>
           <span class="label">Tableau · RR. HH.</span>
           <h3>Mosaico Humano de la Empresa</h3>
@@ -351,7 +384,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
         </div>
       </article>
 
-      <article class="proj">
+      <article class="proj" data-cat="analisis">
         <div>
           <span class="label">Excel · Análisis</span>
           <h3 data-es="Análisis de admisiones hospitalarias" data-en="Hospital admissions analysis">Análisis de admisiones hospitalarias</h3>
@@ -367,7 +400,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
         </div>
       </article>
 
-      <article class="proj">
+      <article class="proj" data-cat="qa">
         <div>
           <span class="label">QA · Testing</span>
           <h3 data-es="Proyectos de QA" data-en="QA projects">Proyectos de QA</h3>
@@ -547,6 +580,22 @@ footer{padding-block:28px 40px;border-top:1px solid var(--rule);color:var(--mute
     }else sel(t);
   };
   function sel(n){var r=document.createRange();r.selectNodeContents(n);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+})();
+</script>
+<script>
+(function(){
+  var botones=document.querySelectorAll('.filters button');
+  var proyectos=document.querySelectorAll('#lista-proyectos .proj');
+  botones.forEach(function(b){
+    b.addEventListener('click',function(){
+      var f=b.getAttribute('data-f');
+      botones.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      proyectos.forEach(function(p){
+        var cats=(p.getAttribute('data-cat')||'').split(' ');
+        p.hidden=!(f==='todos'||cats.indexOf(f)>-1);
+      });
+    });
+  });
 })();
 </script>
 <script>
